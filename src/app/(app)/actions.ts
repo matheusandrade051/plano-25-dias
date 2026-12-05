@@ -8,8 +8,23 @@ import type { ActionState, WorkoutType } from "@/lib/types";
 
 /** Soma (ou subtrai) água do dia de hoje. */
 export async function addWater(ml: number): Promise<void> {
+  if (!Number.isInteger(ml) || Math.abs(ml) > 20000) throw new Error("Quantidade de água inválida.");
   const { supabase, user } = await requireUser();
   const today = todayISO();
+
+  // Caminho principal: soma atômica no banco (migration 0003_add_water.sql).
+  const { error: rpcError } = await supabase.rpc("add_water", { p_ml: ml, p_date: today });
+  if (!rpcError) {
+    revalidatePath("/", "layout");
+    return;
+  }
+  // 42883 / PGRST202 = função ainda não criada no banco: usa o caminho antigo (leitura + gravação).
+  if (rpcError.code !== "42883" && rpcError.code !== "PGRST202") {
+    console.error("[addWater] rpc add_water falhou:", rpcError.code, rpcError.message);
+    throw new Error("Não foi possível registrar a água. Tente de novo.");
+  }
+  console.warn("[addWater] função add_water ausente; rode supabase/migrations/0003_add_water.sql. Usando caminho antigo.");
+
   const { data, error } = await supabase
     .from("daily_checklist")
     .select("water_ml")

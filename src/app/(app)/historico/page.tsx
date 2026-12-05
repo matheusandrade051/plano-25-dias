@@ -22,10 +22,17 @@ export default async function HistoricoPage() {
   const settings = await getSettings();
   const today = todayISO();
 
+  // Só registros a partir do início do plano (antes disso a tela não mostra nada útil).
+  // Sem limite superior: dias depois do dia 25 continuam aparecendo na lista, como antes.
+  const from = settings.start_date;
   const [w, m, c] = await Promise.all([
-    supabase.from("weight_logs").select("log_date, weight_kg").eq("user_id", user.id),
-    supabase.from("meals").select("log_date, kcal, protein_g").eq("user_id", user.id),
-    supabase.from("daily_checklist").select("log_date, water_ml, steps, workout_done, workout_type").eq("user_id", user.id),
+    supabase.from("weight_logs").select("log_date, weight_kg").eq("user_id", user.id).gte("log_date", from),
+    supabase.from("meals").select("log_date, kcal, protein_g").eq("user_id", user.id).gte("log_date", from),
+    supabase
+      .from("daily_checklist")
+      .select("log_date, water_ml, steps, workout_done, workout_type")
+      .eq("user_id", user.id)
+      .gte("log_date", from),
   ]);
   if (w.error || m.error || c.error) throw new Error("Não foi possível carregar o histórico. Tente de novo.");
 
