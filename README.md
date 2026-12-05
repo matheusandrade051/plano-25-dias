@@ -3,7 +3,7 @@
 App web pessoal (PWA, mobile-first) para acompanhar um plano de emagrecimento de 25 dias.
 Tudo em português do Brasil, usando apenas planos gratuitos: **Vercel (Hobby)** e **Supabase (Free)**.
 
-**Tecnologias:** Next.js (App Router) + TypeScript, Tailwind CSS, Supabase (Postgres + login por link no e-mail), Recharts.
+**Tecnologias:** Next.js (App Router) + TypeScript, Tailwind CSS, Supabase (Postgres + login por e-mail e senha ou por link no e-mail), Recharts.
 
 ---
 
@@ -20,7 +20,7 @@ Tudo em português do Brasil, usando apenas planos gratuitos: **Vercel (Hobby)**
 ## Passo a passo (para iniciantes)
 
 ### Antes de tudo: instalar o Node.js
-Baixe a versão **LTS** em <https://nodejs.org>, instale e reinicie o terminal. Confira com `node -v`.
+Baixe a versão **LTS** (20 ou mais nova) em <https://nodejs.org>, instale e reinicie o terminal. Confira com `node -v`.
 
 ### 1. Criar o projeto no Supabase (plano Free)
 1. Acesse <https://supabase.com> e crie uma conta.
@@ -30,10 +30,13 @@ Baixe a versão **LTS** em <https://nodejs.org>, instale e reinicie o terminal. 
    - **Project URL** → será o `NEXT_PUBLIC_SUPABASE_URL`
    - **anon public key** → será o `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-### 2. Rodar a migration SQL
+### 2. Rodar as migrations SQL
+Rode **na ordem**, uma de cada vez:
 1. No Supabase, abra **SQL Editor → New query**.
-2. Abra o arquivo `supabase/migrations/0001_init.sql` deste projeto, copie **todo** o conteúdo e cole no editor.
-3. Clique em **Run**. Deve aparecer "Success". Isso cria as tabelas, a segurança (RLS) e o gatilho que gera suas configurações padrão no primeiro login.
+2. Abra `supabase/migrations/0001_init.sql`, copie **todo** o conteúdo, cole no editor e clique em **Run**. Deve aparecer "Success". Isso cria as tabelas, a segurança (RLS) e o gatilho que gera suas configurações padrão no primeiro login.
+3. Repita com `0002_limites_texto.sql` (limite de 200 caracteres nos textos livres; falha se já houver texto maior que isso) e `0003_add_water.sql` (soma de água atômica; sem ele o app usa o caminho antigo e registra um aviso no log do servidor).
+
+Os arquivos 0002 e 0003 podem ser rodados mais de uma vez sem problema. O 0001 só roda uma vez.
 
 ### 3. Configurar a autenticação (Site URL e Redirect URLs)
 Em **Authentication → URL Configuration**:
@@ -42,9 +45,13 @@ Em **Authentication → URL Configuration**:
   - `http://localhost:3000/**`
   - `https://seu-app.vercel.app/**` (use o seu domínio real da Vercel)
 
-Em **Authentication → Providers**, confirme que **Email** está ativado. O login é por link mágico: não há senha.
+Em **Authentication → Providers**, confirme que **Email** está ativado. A tela de login tem dois modos:
+- **E-mail e senha** (não depende de envio de e-mail, é o mais confiável).
+- **Link por e-mail** (OTP): só funciona para e-mails que **já têm cadastro**; o link não cria contas novas.
 
-> O Supabase Free limita o envio de e-mails por hora. Para uso pessoal é suficiente. Se um e-mail demorar, olhe a caixa de spam.
+Crie seu usuário em **Authentication → Users → Add user** e defina a senha por lá. O app ainda não tem tela para definir ou trocar a senha.
+
+> O Supabase Free limita o envio de e-mails por hora. Para uso pessoal é suficiente. Se um e-mail demorar, olhe a caixa de spam, ou entre com e-mail e senha.
 
 ### 4. Rodar localmente
 No terminal, dentro da pasta do projeto:
@@ -60,9 +67,9 @@ Abra o `.env.local` e preencha as duas variáveis com os valores do passo 1. Dep
 npm run dev
 ```
 
-Abra <http://localhost:3000>, informe seu e-mail e clique no link recebido (abra-o no mesmo navegador).
+Abra <http://localhost:3000> e entre com e-mail e senha, ou peça o link por e-mail e clique nele (abra no mesmo navegador).
 
-Comandos úteis: `npm run lint` (verificar o código) e `npm run build` (gerar a versão de produção).
+Comandos úteis: `npm run typecheck` (checar tipos do TypeScript), `npm run lint` (verificar o código) e `npm run build` (gerar a versão de produção).
 
 ### 5. Subir para o GitHub
 1. Crie uma conta em <https://github.com> e um repositório novo (pode ser privado), **sem** README.
@@ -92,7 +99,7 @@ O arquivo `.env.local` **não** é enviado (está no `.gitignore`). Nunca publiq
 - **Android (Chrome):** abra o endereço da Vercel → menu **⋮** → **Instalar app** (ou **Adicionar à tela inicial**).
 - **iPhone (Safari):** abra o endereço no **Safari** → botão **Compartilhar** → **Adicionar à Tela de Início**.
 
-> Faça o login pelo link do e-mail dentro do navegador onde você vai usar. No iPhone, depois de instalar o app, pode ser necessário entrar de novo uma vez.
+> Se usar o link do e-mail, faça o login dentro do navegador onde você vai usar. No iPhone, depois de instalar o app, pode ser necessário entrar de novo uma vez.
 
 ---
 
@@ -101,6 +108,10 @@ O arquivo `.env.local` **não** é enviado (está no `.gitignore`). Nunca publiq
 - Todos os dados são privados: cada tabela tem RLS e só você enxerga seus registros.
 - O aviso de menos de 1.500 kcal é um lembrete gentil, não uma orientação médica. Em caso de dúvida, procure um profissional de saúde.
 - O app precisa de internet (não há modo offline nesta versão).
+
+## Recuperação da pasta `configuracoes` (04/12/2026)
+A pasta `src/app/(app)/configuracoes/` (page.tsx e actions.ts) foi restaurada a partir do commit `6381980` (branch `recuperado-2026-12-04`, hoje também em `main`).
+O commit `137eab8` ("Permite definir senha em Configuracoes") se perdeu do banco de objetos do Git local e **não está nesta versão**: a tela para definir senha precisa ser refeita, a menos que o commit exista no GitHub (nesse caso, recupere de lá).
 
 ## Estrutura
 
