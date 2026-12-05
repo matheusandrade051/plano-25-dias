@@ -8,6 +8,9 @@ import type { ActionState } from "@/lib/types";
 
 const emailSchema = z.string().trim().toLowerCase().email("Informe um e-mail válido.");
 
+const LINK_MESSAGE =
+  "Se este e-mail tiver cadastro, o link foi enviado. Abra o e-mail neste mesmo aparelho e toque no link para entrar.";
+
 export async function signIn(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const parsedEmail = emailSchema.safeParse(formData.get("email"));
   if (!parsedEmail.success) return { error: parsedEmail.error.issues[0].message };
@@ -23,7 +26,7 @@ export async function signIn(_prev: ActionState, formData: FormData): Promise<Ac
     if (error) {
       console.error("[login] signInWithPassword falhou:", error.status, error.code, error.message);
       if (error.code === "invalid_credentials") return { error: "E-mail ou senha incorretos." };
-      return { error: `Não foi possível entrar: ${error.message}` };
+      return { error: "Não foi possível entrar agora. Tente novamente em instantes." };
     }
     redirect("/");
   }
@@ -36,8 +39,15 @@ export async function signIn(_prev: ActionState, formData: FormData): Promise<Ac
 
   const { error } = await supabase.auth.signInWithOtp({
     email: parsedEmail.data,
-    options: { emailRedirectTo: `${origin}/auth/callback` },
+    // shouldCreateUser:false -> só entra quem já tem cadastro; o link não cria contas novas.
+    options: { emailRedirectTo: `${origin}/auth/callback`, shouldCreateUser: false },
   });
+
+  // E-mail sem cadastro: responde igual ao sucesso para não revelar quem tem conta.
+  if (error && error.code === "otp_disabled") {
+    console.error("[login] signInWithOtp para e-mail sem cadastro:", error.status, error.code);
+    return { ok: true, message: LINK_MESSAGE };
+  }
 
   if (error) {
     console.error("[login] signInWithOtp falhou:", error.status, error.code, error.message);
@@ -50,7 +60,7 @@ export async function signIn(_prev: ActionState, formData: FormData): Promise<Ac
     if (error.code === "email_address_invalid") {
       return { error: "Este e-mail não foi aceito. Confira se digitou corretamente." };
     }
-    return { error: `Não foi possível enviar o link: ${error.message}` };
+    return { error: "Não foi possível enviar o link agora. Tente novamente em instantes ou entre com e-mail e senha." };
   }
-  return { ok: true, message: "Link enviado! Abra o e-mail neste mesmo aparelho e toque no link para entrar." };
+  return { ok: true, message: LINK_MESSAGE };
 }
