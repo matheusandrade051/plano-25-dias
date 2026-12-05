@@ -1,8 +1,6 @@
-import { createServerClient, type CookieOptions } from "@supabase/ssr";
-
-type CookieToSet = { name: string; value: string; options: CookieOptions };
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { getSupabaseEnv } from "@/lib/supabase/config";
+import { getSupabaseEnv, type CookieToSet } from "@/lib/supabase/config";
 
 const PUBLIC_PATHS = ["/login", "/auth"];
 

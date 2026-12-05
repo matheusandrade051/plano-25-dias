@@ -4,22 +4,25 @@ import { createClient } from "@/lib/supabase/server";
 import { todayISO } from "@/lib/dates";
 import type { Settings } from "@/lib/types";
 
-/** Para páginas: devolve cliente e usuário, ou redireciona ao login. */
-export const getSession = cache(async () => {
+/** Cliente e usuário atual (user é null sem sessão). Uma consulta por requisição. */
+const loadSession = cache(async () => {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
   return { supabase, user };
 });
 
+/** Para páginas: devolve cliente e usuário, ou redireciona ao login. */
+export async function getSession() {
+  const { supabase, user } = await loadSession();
+  if (!user) redirect("/login");
+  return { supabase, user };
+}
+
 /** Para server actions: lança erro amigável se a sessão expirou. */
 export async function requireUser() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = await loadSession();
   if (!user) throw new Error("Sua sessão expirou. Entre novamente.");
   return { supabase, user };
 }

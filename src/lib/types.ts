@@ -48,14 +48,4 @@ export type Meal = {
   protein_g: number;
 };
 
-export type Checklist = {
-  log_date: string;
-  water_ml: number;
-  steps: number;
-  workout_done: boolean;
-  workout_type: WorkoutType | null;
-  sleep_hours: number | null;
-  note: string | null;
-};
-
 export type ActionState = { ok?: boolean; error?: string; message?: string } | null;

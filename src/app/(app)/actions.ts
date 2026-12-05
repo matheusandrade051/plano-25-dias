@@ -7,8 +7,7 @@ import { dailySchema, firstError, workoutTypeSchema } from "@/lib/validation";
 import type { ActionState, WorkoutType } from "@/lib/types";
 
 /** Soma (ou subtrai) água do dia de hoje. */
-export async function addWater(ml: number, _formData: FormData): Promise<void> {
-  void _formData;
+export async function addWater(ml: number): Promise<void> {
   const { supabase, user } = await requireUser();
   const today = todayISO();
   const { data, error } = await supabase
@@ -28,8 +27,7 @@ export async function addWater(ml: number, _formData: FormData): Promise<void> {
 }
 
 /** Marca/desmarca o treino do dia. */
-export async function setWorkout(type: WorkoutType, done: boolean, _formData: FormData): Promise<void> {
-  void _formData;
+export async function setWorkout(type: WorkoutType, done: boolean): Promise<void> {
   const parsedType = workoutTypeSchema.safeParse(type);
   if (!parsedType.success) throw new Error("Tipo de treino inválido.");
   const { supabase, user } = await requireUser();
