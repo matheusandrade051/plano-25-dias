@@ -1,0 +1,28 @@
+# Changelog
+
+Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Datas no formato AAAA-MM-DD.
+
+## [2.0.0] - 2026-12-06 (branch `unificar-agenda`)
+
+Unificação do app de mesa "Agenda Matheus" (Python/Streamlit) com o "Plano 25 Dias": agora é um único PWA.
+
+### Adicionado
+- Área **Agenda** em `/agenda`: Demandas (quadro e lista, filtros, prioridade, subdemandas, estimativa em horas úteis, ritmo de entrega, colegas),
+  Rotina da semana (conflitos, copiar dia, deslocar horários, horas por categoria), Metas com submetas e Finanças (recorrentes, KPIs, gráficos por categoria, categorias).
+- Alternador **Plano 25 dias / Agenda** no topo e barra inferior por área (a área do Plano continua igual).
+- Migrations `0004_agenda_demandas`, `0005_agenda_rotina_metas` e `0006_agenda_financas` (tabelas `ag_*`, RLS só do dono, limites de texto, idempotentes).
+- Regras de negócio portadas do app antigo em `src/lib/agenda/` (prazos, horas úteis, demandas, metas, rotina, finanças) com 27 testes (`npm test`).
+- Script `scripts/importar-agenda.ts` (`npm run importar:agenda`): ensaio por padrão, `--aplicar` grava pela RLS, repetível, sem dados no repositório.
+- Tela **Senha de acesso** em Ajustes (pendência antiga; unifica com o commit `137eab8` que só existia no GitHub, agora com mensagens de erro genéricas).
+- `vercel.json` (região gru1 e cabeçalhos de segurança), `PUBLICAR.md`, `docs/arquitetura.md`, `docs/decisoes.md`.
+
+### Alterado
+- Nome do app e `manifest.json`: "Agenda e Plano 25 Dias" (nome curto "Agenda"); o app abre em `/agenda`.
+- `.gitignore` revisado (dados reais do app antigo, `.env*`, `.vercel`, pastas locais do Supabase) e `.env.example` com orientações.
+- `package.json`: dependência de desenvolvimento `tsx` e scripts `test` e `importar:agenda`.
+
+### Não migrado (de propósito)
+- Gadget lateral (pywebview), Outlook/.ics, e-mail pelo Outlook, Streamlit, Reuniões/pautas (aba removida no original), fotos dos colegas.
+
+## [1.x] - até 2026-12-04
+- Plano 25 Dias: Hoje, Peso, Alimentação, Histórico e Configurações; login por e-mail e senha ou link; migrations 0001 a 0003; limpeza e correções de segurança.
