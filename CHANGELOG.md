@@ -2,6 +2,11 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Datas no formato AAAA-MM-DD.
 
+## [3.2.0] - 2026-12-06
+
+### Adicionado
+- **Modo offline**: service worker (`public/sw.js`) guarda as telas abertas e pré-baixa as principais; sem internet mostra a última cópia (ou `/offline.html`). Em Finanças e Agendamentos, adicionar/marcar/destacar/editar/excluir itens funciona offline: vai para uma fila no aparelho (`src/lib/offline`) e sobe sozinha quando a conexão volta, com aviso no topo. Ações da lista inteira e as demais telas ainda precisam de conexão.
+
 ## [3.1.0] - 2026-12-06
 
 ### Adicionado

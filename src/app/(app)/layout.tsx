@@ -3,6 +3,7 @@ import { AreaSwitch } from "@/components/AreaSwitch";
 import { PuxarParaAtualizar } from "@/components/Atualizar";
 import { BottomNav } from "@/components/BottomNav";
 import { Conteudo } from "@/components/Conteudo";
+import { Offline } from "@/components/Offline";
 import { SideNav } from "@/components/SideNav";
 import { getSession } from "@/lib/auth";
 import { carregarFavoritos } from "@/lib/agenda/data";
@@ -35,6 +36,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <BottomNav />
       </Suspense>
       <PuxarParaAtualizar />
+      <Offline />
     </div>
   );
 }

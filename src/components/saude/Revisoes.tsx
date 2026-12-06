@@ -2,18 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
+import { aplicarFila, ehErroDeRede, estaOffline, filaAtual, useFila } from "@/lib/offline/fila";
+import { chamarOuEnfileirar } from "@/lib/offline/executores";
 import {
-  adicionarItem,
   criarCheckupSugerido,
   criarLista,
   duplicarLista,
-  editarItem,
-  excluirItem,
   excluirLista,
-  limparFeitos,
-  marcarFeito,
-  marcarImportante,
   renomearLista,
   type Resultado,
 } from "@/app/(app)/agendamentos/actions";
@@ -38,6 +34,12 @@ export function PainelRevisoes({ listas, atual, hoje }: { listas: ListaRev[]; at
   const [erro, setErro] = useState<string | null>(null);
   const [pendente, startTransition] = useTransition();
 
+  const semRede = () => {
+    if (!estaOffline()) return false;
+    setErro("Sem internet: criar lista precisa de conexão.");
+    return true;
+  };
+  const falhou = () => ({ ok: false as const, erro: "Sem conexão. Tente de novo." });
   const ir = (r: Resultado) => {
     if (r.ok) {
       setTexto("");
@@ -83,7 +85,7 @@ export function PainelRevisoes({ listas, atual, hoje }: { listas: ListaRev[]; at
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (texto.trim()) startTransition(async () => ir(await criarLista(texto)));
+          if (texto.trim() && !semRede()) startTransition(async () => ir(await criarLista(texto).catch(falhou)));
         }}
         className="mt-2 border-t border-slate-200 pt-2 dark:border-slate-800"
       >
@@ -101,7 +103,7 @@ export function PainelRevisoes({ listas, atual, hoje }: { listas: ListaRev[]; at
       <button
         type="button"
         disabled={pendente}
-        onClick={() => startTransition(async () => ir(await criarCheckupSugerido()))}
+        onClick={() => !semRede() && startTransition(async () => ir(await criarCheckupSugerido().catch(falhou)))}
         className="mt-1 w-full rounded-lg px-2 py-2 text-left text-sm text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
       >
         ✨ Criar check-up sugerido
@@ -137,11 +139,15 @@ function reduzir(itens: ItemRev[], a: Acao): ItemRev[] {
   }
 }
 
-type Executar = (a: Acao | null, c: () => Promise<Resultado>, d?: (r: Resultado) => void) => void;
+/** Ação do servidor: função (precisa de internet) ou [chave, args] (pode ir para a fila offline). */
+type Chamada = (() => Promise<Resultado>) | [string, unknown[]];
+type Executar = (a: Acao | null, c: Chamada, d?: (r: Resultado) => void) => void;
 
 export function ListaRevisoes({ lista, hoje }: { lista: ListaRev; hoje: string }) {
   const router = useRouter();
-  const [itens, aplicar] = useOptimistic(lista.itens, reduzir);
+  const fila = useFila();
+  const base = useMemo(() => aplicarFila(lista.itens, fila, "rev", lista.id, reduzir), [lista.itens, lista.id, fila]);
+  const [itens, aplicar] = useOptimistic(base, reduzir);
   const [, startTransition] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
   const [verFeitos, setVerFeitos] = useState(true);
@@ -151,9 +157,23 @@ export function ListaRevisoes({ lista, hoje }: { lista: ListaRev; hoje: string }
   const { pendentes, feitos } = ordenarRev(itens);
 
   const executar: Executar = (acao, chamada, depois) => {
+    if (typeof chamada === "function" && estaOffline()) {
+      setErro("Sem internet: isso precisa de conexão. Marcar, adicionar e editar itens funciona offline.");
+      return;
+    }
     startTransition(async () => {
       if (acao) aplicar(acao);
-      const r = await chamada();
+      let r: Resultado;
+      if (typeof chamada === "function") {
+        try {
+          r = await chamada();
+        } catch (e) {
+          r = { ok: false, erro: ehErroDeRede(e) ? "Sem conexão. Tente de novo." : "Algo deu errado. Recarregue a página." };
+        }
+      } else {
+        const [chave, args] = chamada;
+        r = await chamarOuEnfileirar({ escopo: "rev", listaId: lista.id, chave, args, acao, tmpId: acao?.tipo === "add" ? acao.item.id : undefined });
+      }
       setErro(r.ok ? null : r.erro);
       depois?.(r);
     });
@@ -188,7 +208,7 @@ export function ListaRevisoes({ lista, hoje }: { lista: ListaRev; hoje: string }
             ],
             [
               "🧹 Limpar feitos",
-              () => feitos.length && confirm(`Remover os ${feitos.length} item(ns) feito(s)?`) && executar({ tipo: "limparFeitos" }, () => limparFeitos(lista.id)),
+              () => feitos.length && confirm(`Remover os ${feitos.length} item(ns) feito(s)?`) && executar({ tipo: "limparFeitos" }, ["rev.limparFeitos", [lista.id]]),
             ],
             [
               "🗑 Excluir lista",
@@ -219,8 +239,8 @@ export function ListaRevisoes({ lista, hoje }: { lista: ListaRev; hoje: string }
         hoje={hoje}
         onAdicionar={(texto, limpar) => {
           const { nome, data } = separarNomeData(texto, hoje);
-          const temp: ItemRev = { id: `tmp-${Date.now()}`, lista_id: lista.id, nome, data, obs: null, feito: false, importante: false, posicao: 1e9 };
-          executar({ tipo: "add", item: temp }, () => adicionarItem(lista.id, texto), (r) => r.ok && limpar());
+          const temp: ItemRev = { id: `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, lista_id: lista.id, nome, data, obs: null, feito: false, importante: false, posicao: 1e9 };
+          executar({ tipo: "add", item: temp }, ["rev.adicionarItem", [lista.id, texto]], (r) => r.ok && limpar());
         }}
       />
 
@@ -307,7 +327,8 @@ function NovoItem({ hoje, onAdicionar }: { hoje: string; onAdicionar: (texto: st
 
 function Linha({ item, hoje, executar }: { item: ItemRev; hoje: string; executar: Executar }) {
   const [editando, setEditando] = useState(false);
-  const temp = item.id.startsWith("tmp-");
+  const naoEnviado = item.id.startsWith("tmp-");
+  const temp = naoEnviado && !filaAtual().some((o) => o.tmpId === item.id);
   const sit = situacao(item, hoje);
 
   if (editando) {
@@ -318,11 +339,11 @@ function Linha({ item, hoje, executar }: { item: ItemRev; hoje: string; executar
           onCancelar={() => setEditando(false)}
           onSalvar={(nome, data, obs) => {
             setEditando(false);
-            executar({ tipo: "editar", id: item.id, nome, data, obs }, () => editarItem(item.id, nome, data, obs));
+            executar({ tipo: "editar", id: item.id, nome, data, obs }, ["rev.editarItem", [item.id, nome, data, obs]]);
           }}
           onExcluir={() => {
             setEditando(false);
-            executar({ tipo: "excluir", id: item.id }, () => excluirItem(item.id));
+            executar({ tipo: "excluir", id: item.id }, ["rev.excluirItem", [item.id]]);
           }}
         />
       </li>
@@ -330,11 +351,11 @@ function Linha({ item, hoje, executar }: { item: ItemRev; hoje: string; executar
   }
 
   return (
-    <li className={`flex items-center gap-3 rounded-lg bg-white px-3 py-2.5 shadow-[0_1px_0_rgba(0,0,0,0.04)] transition hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-800 ${temp ? "opacity-60" : ""}`}>
+    <li className={`flex items-center gap-3 rounded-lg bg-white px-3 py-2.5 shadow-[0_1px_0_rgba(0,0,0,0.04)] transition hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-800 ${naoEnviado ? "opacity-60" : ""}`} title={naoEnviado && !temp ? "Salvo no aparelho: sobe quando a internet voltar" : undefined}>
       <button
         type="button"
         disabled={temp}
-        onClick={() => executar({ tipo: "feito", id: item.id, v: !item.feito }, () => marcarFeito(item.id, !item.feito))}
+        onClick={() => executar({ tipo: "feito", id: item.id, v: !item.feito }, ["rev.marcarFeito", [item.id, !item.feito]])}
         aria-label={item.feito ? `Desmarcar ${item.nome}` : `Marcar ${item.nome} como feito`}
         aria-pressed={item.feito}
         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 text-[10px] font-bold transition active:scale-90 ${
@@ -360,7 +381,7 @@ function Linha({ item, hoje, executar }: { item: ItemRev; hoje: string; executar
       <button
         type="button"
         disabled={temp}
-        onClick={() => executar({ tipo: "importante", id: item.id, v: !item.importante }, () => marcarImportante(item.id, !item.importante))}
+        onClick={() => executar({ tipo: "importante", id: item.id, v: !item.importante }, ["rev.marcarImportante", [item.id, !item.importante]])}
         aria-label={item.importante ? "Tirar destaque" : "Destacar"}
         aria-pressed={item.importante}
         className={`shrink-0 text-lg leading-none transition active:scale-90 ${item.importante ? "text-emerald-600 dark:text-emerald-400" : "text-slate-300 hover:text-slate-500 dark:text-slate-600 dark:hover:text-slate-400"}`}

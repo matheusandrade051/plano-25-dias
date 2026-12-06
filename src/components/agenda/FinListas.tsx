@@ -2,20 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import {
-  adicionarItem,
   criarLista,
   duplicarLista,
-  editarItem,
   editarLista,
-  excluirItem,
   excluirLista,
-  limparPagos,
-  marcarImportante,
-  marcarPago,
   type Resultado,
 } from "@/app/(app)/agenda/financas/listas-actions";
+import { aplicarFila, ehErroDeRede, estaOffline, filaAtual, useFila } from "@/lib/offline/fila";
+import { chamarOuEnfileirar } from "@/lib/offline/executores";
 import { fmtBRL, ordenarItens, parseValorBR, separarNomeValor, totaisLista, type ItemFin, type ListaFin } from "@/lib/agenda/fin-listas";
 
 // ===================== Painel de listas (receitas) =====================
@@ -30,8 +26,9 @@ export function PainelListas({ listas, atual }: { listas: ListaFin[]; atual: str
   function criar(e: React.FormEvent) {
     e.preventDefault();
     if (!texto.trim()) return;
+    if (estaOffline()) return setErro("Sem internet: criar lista precisa de conexão. Dá para mexer nas despesas das listas que já existem.");
     startTransition(async () => {
-      const r = await criarLista(texto);
+      const r = await criarLista(texto).catch(() => ({ ok: false as const, erro: "Sem conexão. Tente de novo." }));
       if (r.ok) {
         setTexto("");
         setErro(null);
@@ -92,6 +89,9 @@ export function PainelListas({ listas, atual }: { listas: ListaFin[]; atual: str
 
 // ===================== Uma lista (estilo To Do) =====================
 
+/** Ação do servidor: função (precisa de internet) ou [chave, args] (pode ir para a fila offline). */
+type Chamada = (() => Promise<Resultado>) | [string, unknown[]];
+
 type Acao =
   | { tipo: "pago"; id: string; v: boolean }
   | { tipo: "importante"; id: string; v: boolean }
@@ -119,7 +119,9 @@ function reduzir(itens: ItemFin[], a: Acao): ItemFin[] {
 
 export function ListaTodo({ lista }: { lista: ListaFin }) {
   const router = useRouter();
-  const [itens, aplicar] = useOptimistic(lista.itens, reduzir);
+  const fila = useFila();
+  const base = useMemo(() => aplicarFila(lista.itens, fila, "fin", lista.id, reduzir), [lista.itens, lista.id, fila]);
+  const [itens, aplicar] = useOptimistic(base, reduzir);
   const [, startTransition] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
   const [verPagos, setVerPagos] = useState(true);
@@ -129,12 +131,29 @@ export function ListaTodo({ lista }: { lista: ListaFin }) {
   const { pendentes, pagos } = ordenarItens(itens);
 
   /** Aplica na tela na hora e confirma no servidor; se falhar, mostra o erro (a tela volta sozinha). */
-  function executar(acao: Acao | null, chamada: () => Promise<Resultado>, depois?: (r: Resultado) => void) {
+  /**
+   * Aplica na tela na hora e confirma no servidor. Alteração de item ([chave, args]) funciona offline:
+   * vai para a fila do aparelho e sobe quando a internet voltar. Ações da lista inteira precisam de conexão.
+   */
+  function executar(acao: Acao | null, chamada: Chamada, depois?: (r: Resultado) => void) {
+    if (typeof chamada === "function" && estaOffline()) {
+      setErro("Sem internet: isso precisa de conexão. Marcar, adicionar e editar despesas funciona offline.");
+      return;
+    }
     startTransition(async () => {
       if (acao) aplicar(acao);
-      const r = await chamada();
-      if (!r.ok) setErro(r.erro);
-      else setErro(null);
+      let r: Resultado;
+      if (typeof chamada === "function") {
+        try {
+          r = await chamada();
+        } catch (e) {
+          r = { ok: false, erro: ehErroDeRede(e) ? "Sem conexão. Tente de novo." : "Algo deu errado. Recarregue a página." };
+        }
+      } else {
+        const [chave, args] = chamada;
+        r = await chamarOuEnfileirar({ escopo: "fin", listaId: lista.id, chave, args, acao, tmpId: acao?.tipo === "add" ? acao.item.id : undefined });
+      }
+      setErro(r.ok ? null : r.erro);
       depois?.(r);
     });
   }
@@ -166,7 +185,7 @@ export function ListaTodo({ lista }: { lista: ListaFin }) {
             if (nome?.trim()) executar(null, () => duplicarLista(lista.id, nome), (r) => r.ok && r.id && router.push(`/agenda/financas?lista=${r.id}`));
           }}
           onLimparPagos={() => {
-            if (pagos.length && confirm(`Remover as ${pagos.length} despesa(s) paga(s) desta lista?`)) executar({ tipo: "limparPagos" }, () => limparPagos(lista.id));
+            if (pagos.length && confirm(`Remover as ${pagos.length} despesa(s) paga(s) desta lista?`)) executar({ tipo: "limparPagos" }, ["fin.limparPagos", [lista.id]]);
           }}
           onExcluir={() => {
             if (confirm(`Excluir a lista "${lista.nome}" e todas as despesas dela? Não dá para desfazer.`))
@@ -199,8 +218,8 @@ export function ListaTodo({ lista }: { lista: ListaFin }) {
       <NovoItem
         onAdicionar={(texto, limpar) => {
           const { nome, valor } = separarNomeValor(texto);
-          const temp: ItemFin = { id: `tmp-${Date.now()}`, lista_id: lista.id, nome, valor: valor ?? 0, pago: false, importante: false, posicao: 1e9 };
-          executar({ tipo: "add", item: temp }, () => adicionarItem(lista.id, texto), (r) => r.ok && limpar());
+          const temp: ItemFin = { id: `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, lista_id: lista.id, nome, valor: valor ?? 0, pago: false, importante: false, posicao: 1e9 };
+          executar({ tipo: "add", item: temp }, ["fin.adicionarItem", [lista.id, texto]], (r) => r.ok && limpar());
         }}
       />
 
@@ -290,9 +309,11 @@ function NovoItem({ onAdicionar }: { onAdicionar: (texto: string, limpar: () => 
   );
 }
 
-function LinhaItem({ item, executar }: { item: ItemFin; executar: (a: Acao | null, c: () => Promise<Resultado>, d?: (r: Resultado) => void) => void }) {
+function LinhaItem({ item, executar }: { item: ItemFin; executar: (a: Acao | null, c: Chamada, d?: (r: Resultado) => void) => void }) {
   const [editando, setEditando] = useState(false);
-  const temp = item.id.startsWith("tmp-");
+  // Item ainda não enviado: na fila offline dá para mexer; criado agora (online) espera a resposta.
+  const naoEnviado = item.id.startsWith("tmp-");
+  const temp = naoEnviado && !filaAtual().some((o) => o.tmpId === item.id);
 
   if (editando) {
     return (
@@ -302,11 +323,11 @@ function LinhaItem({ item, executar }: { item: ItemFin; executar: (a: Acao | nul
           onCancelar={() => setEditando(false)}
           onSalvar={(nome, valor) => {
             setEditando(false);
-            executar({ tipo: "editar", id: item.id, nome, valor }, () => editarItem(item.id, nome, valor));
+            executar({ tipo: "editar", id: item.id, nome, valor }, ["fin.editarItem", [item.id, nome, valor]]);
           }}
           onExcluir={() => {
             setEditando(false);
-            executar({ tipo: "excluir", id: item.id }, () => excluirItem(item.id));
+            executar({ tipo: "excluir", id: item.id }, ["fin.excluirItem", [item.id]]);
           }}
         />
       </li>
@@ -314,11 +335,11 @@ function LinhaItem({ item, executar }: { item: ItemFin; executar: (a: Acao | nul
   }
 
   return (
-    <li className={`group flex items-center gap-3 rounded-lg bg-white px-3 py-2.5 shadow-[0_1px_0_rgba(0,0,0,0.04)] transition hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-800 ${temp ? "opacity-60" : ""}`}>
+    <li className={`group flex items-center gap-3 rounded-lg bg-white px-3 py-2.5 shadow-[0_1px_0_rgba(0,0,0,0.04)] transition hover:bg-slate-50 dark:bg-slate-800/60 dark:hover:bg-slate-800 ${naoEnviado ? "opacity-60" : ""}`} title={naoEnviado && !temp ? "Salvo no aparelho: sobe quando a internet voltar" : undefined}>
       <button
         type="button"
         disabled={temp}
-        onClick={() => executar({ tipo: "pago", id: item.id, v: !item.pago }, () => marcarPago(item.id, !item.pago))}
+        onClick={() => executar({ tipo: "pago", id: item.id, v: !item.pago }, ["fin.marcarPago", [item.id, !item.pago]])}
         aria-label={item.pago ? `Desmarcar ${item.nome} como paga` : `Marcar ${item.nome} como paga`}
         aria-pressed={item.pago}
         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 text-[10px] font-bold transition active:scale-90 ${
@@ -334,7 +355,7 @@ function LinhaItem({ item, executar }: { item: ItemFin; executar: (a: Acao | nul
       <button
         type="button"
         disabled={temp}
-        onClick={() => executar({ tipo: "importante", id: item.id, v: !item.importante }, () => marcarImportante(item.id, !item.importante))}
+        onClick={() => executar({ tipo: "importante", id: item.id, v: !item.importante }, ["fin.marcarImportante", [item.id, !item.importante]])}
         aria-label={item.importante ? "Tirar destaque" : "Destacar"}
         aria-pressed={item.importante}
         className={`shrink-0 text-lg leading-none transition active:scale-90 ${item.importante ? "text-indigo-500 dark:text-indigo-400" : "text-slate-300 hover:text-slate-500 dark:text-slate-600 dark:hover:text-slate-400"}`}

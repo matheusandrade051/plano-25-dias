@@ -46,6 +46,11 @@ Fluxo de uma gravação: formulário → Server Action → `requireUser()` → v
 
 O estado de filtros/abas fica na URL (links), então cada tela é leve e funciona como Server Component.
 
+## Offline
+
+- `public/sw.js`: páginas rede-primeiro (cópia salva sem rede), `_next/static`, fotos e ícones cache-primeiro; ao abrir `/login` apaga as páginas salvas. Pré-baixa as telas principais a cada 6 h (`src/components/Offline.tsx`).
+- `src/lib/offline/fila.ts` + `executores.ts`: fila de alterações (localStorage) para itens de Finanças e Agendamentos; aplicada por cima dos dados do servidor e enviada em ordem quando volta a internet.
+
 ## Banco (migrations 0004 a 0012)
 
 ```
