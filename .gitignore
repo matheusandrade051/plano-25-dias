@@ -1,8 +1,37 @@
+# Dependências e build
 node_modules
 .next
 out
-.env
-.env*.local
-.vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# Segredos e configuração local (nunca versionar)
+.env
+.env.*
+!.env.example
+.vercel
+.supabase
+supabase/.temp
+supabase/.branches
+
+# Dados reais da Agenda (app antigo) e arquivos de importação: ficam fora do repositório.
+# O script scripts/importar-agenda.ts lê de uma pasta externa passada em --origem.
+/dados/
+/agenda-dados/
+/importacao/
+financas*.json
+financas_senha*
+demandas_cic*.json
+rotina_semana*.json
+metas.json
+cic.json
+reunioes_cic*.json
+fotos/
+*.bak
+*.bak.json
+
+# Logs e temporários
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
