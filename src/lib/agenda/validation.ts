@@ -64,7 +64,7 @@ export const demandaSchema = z.object({
   descricao: textoOpcional(2000, "Descrição muito longa (máx. 2000)."),
   setor: textoOpcional(60, "Setor muito longo (máx. 60)."),
   status: statusDemanda,
-  prazo: isoDate.refine(() => true),
+  prazo: isoDate,
   entrega_real: dataOpcional,
   responsaveis: z.array(uuid),
 });
