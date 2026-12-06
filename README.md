@@ -48,7 +48,7 @@ Copy-Item .env.example .env.local
 ```
 
 Preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` no `.env.local` (Supabase → Project Settings → API) e rode as migrations
-`supabase/migrations/0001` a `0007` no SQL Editor (ordem e detalhes no PUBLICAR.md). Depois:
+`supabase/migrations/0001` a `0008` no SQL Editor (ordem e detalhes no PUBLICAR.md). Depois:
 
 ```powershell
 npm run dev
@@ -90,7 +90,7 @@ Passo a passo em [PUBLICAR.md, seção 4](PUBLICAR.md).
 ## Estrutura
 
 ```
-supabase/migrations/      SQL do banco (0001 a 0007; 0002 a 0007 são idempotentes)
+supabase/migrations/      SQL do banco (0001 a 0008; 0002 a 0008 são idempotentes)
 public/                   manifest.json e ícones (PWA)
 scripts/                  importar-agenda.ts (CLI) e agenda/transformar.ts (regras de conversão, testadas)
 testes/                   testes (node:test via tsx): npm test

@@ -14,7 +14,7 @@ export default async function CategoriasPage() {
 
   return (
     <div className="space-y-3">
-      <VoltarLink href="/agenda/financas">Finanças</VoltarLink>
+      <VoltarLink href="/agenda/financas/mensal">Visão mensal</VoltarLink>
       <PageHeader title="Categorias" subtitle="Organize receitas e despesas por categoria e subcategoria." />
 
       {cats.length === 0 && (

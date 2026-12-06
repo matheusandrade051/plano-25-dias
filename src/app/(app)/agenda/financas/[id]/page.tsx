@@ -41,7 +41,7 @@ export default async function EditarTransacaoPage({
 
   return (
     <div className="space-y-3">
-      <VoltarLink href={`/agenda/financas?mes=${mes}`}>Finanças</VoltarLink>
+      <VoltarLink href={`/agenda/financas/mensal?mes=${mes}`}>Finanças</VoltarLink>
       <PageHeader
         title={transacao.tipo === "receita" ? "Editar receita" : "Editar despesa"}
         subtitle={transacao.recorrente ? "Recorrente: a edição vale para todos os meses." : undefined}

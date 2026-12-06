@@ -2,6 +2,15 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Datas no formato AAAA-MM-DD.
 
+## [2.2.0] - 2026-12-06
+
+### Adicionado
+- **Finanças estilo To Do** (`/agenda/financas`): cada receita é uma lista ("Quinzena Dezembro 1835") e as despesas são itens dela ("Água 88"), com círculo de pago, estrela de destaque, edição na linha, totais (receita, despesas, pago, sobra, falta pagar, em caixa), "Pagas" recolhível, duplicar lista (próxima quinzena), limpar pagas e excluir lista. Migration `0008_fin_listas` (tabelas `ag_fin_listas` e `ag_fin_itens`, RLS só do dono).
+- Visual enxuto em todo o app, subdemanda em uma linha, adicionar subdemanda no topo, limpar subdemandas, limpar demandas concluídas e **Gerar MD** das demandas.
+
+### Alterado
+- A visão mensal antiga (recorrentes, gráficos e categorias) foi para `/agenda/financas/mensal`; os dados continuam os mesmos.
+
 ## [2.1.0] - 2026-12-06
 
 ### Adicionado

@@ -38,7 +38,7 @@ Fluxo de uma gravação: formulário → Server Action → `requireUser()` → v
 
 O estado de filtros/abas fica na URL (links), então cada tela é leve e funciona como Server Component.
 
-## Banco (migrations 0004 a 0007)
+## Banco (migrations 0004 a 0008)
 
 ```
 ag_colegas ──┐

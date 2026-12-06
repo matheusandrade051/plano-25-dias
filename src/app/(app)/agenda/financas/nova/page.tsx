@@ -27,7 +27,7 @@ export default async function NovaTransacaoPage({ searchParams }: { searchParams
 
   return (
     <div className="space-y-3">
-      <VoltarLink href={`/agenda/financas?mes=${mes}`}>Finanças</VoltarLink>
+      <VoltarLink href={`/agenda/financas/mensal?mes=${mes}`}>Finanças</VoltarLink>
       <PageHeader title={tipo === "receita" ? "Nova receita" : "Nova despesa"} />
       <Card>
         <TransacaoForm tipo={tipo} categorias={categoriasDoTipo(cats, tipo)} receitas={[...new Set(receitas)]} hoje={dataInicial} />

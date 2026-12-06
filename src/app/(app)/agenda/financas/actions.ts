@@ -62,7 +62,7 @@ export async function salvarTransacao(_prev: ActionState, formData: FormData): P
     return { error: e instanceof Error ? e.message : ERRO_GENERICO };
   }
   revalidatePath("/", "layout");
-  redirect(`/agenda/financas?mes=${mesDeData(t.data)}`);
+  redirect(`/agenda/financas/mensal?mes=${mesDeData(t.data)}`);
 }
 
 export async function excluirTransacao(formData: FormData): Promise<void> {
@@ -72,7 +72,7 @@ export async function excluirTransacao(formData: FormData): Promise<void> {
   const { error } = await supabase.from("ag_fin_transacoes").delete().eq("id", transacaoId).eq("user_id", user.id);
   if (error) throw new Error("Não foi possível excluir a transação.");
   revalidatePath("/", "layout");
-  redirect(mes.success ? `/agenda/financas?mes=${mes.data}` : "/agenda/financas");
+  redirect(mes.success ? `/agenda/financas/mensal?mes=${mes.data}` : "/agenda/financas/mensal");
 }
 
 /** Marca/desmarca "paga". Recorrente: vale só para o mês; não recorrente: coluna "pago". */

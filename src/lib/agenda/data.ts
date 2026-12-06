@@ -2,6 +2,7 @@
 // e filtram também por user_id; em caso de erro lançam mensagem genérica (sem vazar detalhe do banco).
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isMesISO } from "./financas";
+import type { ItemFin, ListaFin } from "./fin-listas";
 import { hhmm } from "./rotina";
 import type {
   BlocoRotina,
@@ -23,6 +24,32 @@ type Linha = Record<string, unknown>;
 
 function ou<T>(valor: T | null | undefined, padrao: T): T {
   return valor ?? padrao;
+}
+
+/** Listas de finanças (estilo To Do) com seus itens. */
+export async function carregarListasFin(supabase: SupabaseClient, userId: string): Promise<ListaFin[]> {
+  const [ls, its] = await Promise.all([
+    supabase.from("ag_fin_listas").select("id, nome, receita, posicao, created_at").eq("user_id", userId).order("posicao").order("created_at", { ascending: false }),
+    supabase.from("ag_fin_itens").select("id, lista_id, nome, valor, pago, importante, posicao").eq("user_id", userId).order("posicao"),
+  ]);
+  if (ls.error || its.error) throw new Error("Não foi possível carregar as finanças. Tente de novo.");
+  const itens: ItemFin[] = (its.data ?? []).map((i: Linha) => ({
+    id: String(i.id),
+    lista_id: String(i.lista_id),
+    nome: String(i.nome),
+    valor: Number(i.valor),
+    pago: Boolean(i.pago),
+    importante: Boolean(i.importante),
+    posicao: Number(i.posicao),
+  }));
+  return (ls.data ?? []).map((l: Linha) => ({
+    id: String(l.id),
+    nome: String(l.nome),
+    receita: Number(l.receita),
+    posicao: Number(l.posicao),
+    created_at: String(l.created_at),
+    itens: itens.filter((i) => i.lista_id === String(l.id)),
+  }));
 }
 
 export async function carregarFavoritos(supabase: SupabaseClient, userId: string): Promise<Favorito[]> {
