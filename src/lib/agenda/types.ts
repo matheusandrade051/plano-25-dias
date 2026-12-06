@@ -1,4 +1,4 @@
-// Tipos e constantes da área "Agenda" (demandas, rotina, metas e finanças).
+// Tipos e constantes da área "Agenda" (demandas, rotina, metas e favoritos). Finanças: fin-listas.ts.
 
 // ===== Demandas =====
 export type StatusDemanda = "nao_iniciada" | "em_andamento" | "concluida";
@@ -103,50 +103,4 @@ export type Meta = {
   prazo: string | null;
   concluida: boolean;
   subs: Submeta[];
-};
-
-// ===== Finanças =====
-export type TipoTransacao = "receita" | "despesa";
-export const TIPOS_TRANSACAO: TipoTransacao[] = ["receita", "despesa"];
-
-export const CATEGORIAS_RECEITA_PADRAO = ["Salário", "Bônus", "Freelance", "Investimentos", "Aluguel recebido", "Outros"];
-export const CATEGORIAS_DESPESA_PADRAO = [
-  "Moradia",
-  "Alimentação",
-  "Transporte",
-  "Saúde",
-  "Educação",
-  "Lazer",
-  "Assinaturas",
-  "Vestuário",
-  "Outros",
-];
-
-export type CategoriaFin = {
-  id: string;
-  tipo: TipoTransacao;
-  nome: string;
-  subcategorias: string[];
-};
-
-export type Transacao = {
-  id: string;
-  tipo: TipoTransacao;
-  descricao: string;
-  valor: number;
-  categoria: string;
-  subcategoria: string | null;
-  data: string; // AAAA-MM-DD
-  recorrente: boolean;
-  data_fim: string | null;
-  contracheque: boolean;
-  pago: boolean;
-  receita_associada: string | null;
-};
-
-/** Linha exibida em um mês: real, ou projeção de uma recorrente de meses anteriores. */
-export type TransacaoMes = Transacao & {
-  virtual: boolean;
-  /** Pago neste mês (recorrente: pagamento do mês; não recorrente: coluna "pago"). */
-  pagoNoMes: boolean;
 };

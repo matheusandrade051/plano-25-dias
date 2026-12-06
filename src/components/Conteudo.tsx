@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 
 /** Telas de painel da Agenda que aproveitam a largura do desktop. */
-const LARGAS = ["/agenda", "/agenda/rotina", "/agenda/metas", "/agenda/financas", "/agenda/financas/mensal", "/agenda/favoritos"];
+const LARGAS = ["/agenda", "/agenda/rotina", "/agenda/metas", "/agenda/financas", "/agenda/favoritos"];
 
 /**
  * Largura do conteúdo: no celular, coluna estreita (max-w-md);

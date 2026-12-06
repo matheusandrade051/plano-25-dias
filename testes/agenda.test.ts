@@ -1,24 +1,15 @@
 // Testes das regras de negócio portadas do app antigo (Streamlit). Rodar: npm test
 // Os valores esperados foram calculados à mão a partir das regras de prazos.py, agenda.py, metas.py,
-// rotina.py e financas.py. Dados fictícios.
+// rotina.py. Dados fictícios.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { aposMarcarSubs, aposMoverSub, aposMudarStatus, aposNovaSub, ordenarSubs, ritmoAtual } from "../src/lib/agenda/demandas";
-import {
-  agregarPorCategoria,
-  calcularKpis,
-  fmtBRL,
-  mesAnterior,
-  mesSeguinte,
-  transacoesDoMes,
-  vinculosPorReceita,
-} from "../src/lib/agenda/financas";
+import { fmtBRL } from "../src/lib/agenda/fin-listas";
 import { cronograma, formataFatia, horasEntre, proximoUtil, somarHoras } from "../src/lib/agenda/horas-uteis";
 import { metaFeita, ordenarMetas, progresso, resumoMetas, seloPrazo } from "../src/lib/agenda/metas";
 import { situacaoPrazo } from "../src/lib/agenda/prazos";
 import { conflitos, deslocar, diaDaSemana, horasPorCategoria } from "../src/lib/agenda/rotina";
-import type { BlocoRotina, Meta, Transacao } from "../src/lib/agenda/types";
-import { transacaoSchema } from "../src/lib/agenda/validation";
+import type { BlocoRotina, Meta } from "../src/lib/agenda/types";
 
 /** Instante ingênuo (relógio de parede) como o código usa. */
 const dt = (iso: string) => new Date(iso + "Z");
@@ -201,115 +192,7 @@ test("rotina: horas por categoria, deslocar e dia da semana", () => {
   assert.equal(diaDaSemana("2026-12-06"), 6); // domingo
 });
 
-// ===== financas.py =====
-const tx = (p: Partial<Transacao> & { id: string }): Transacao => ({
-  tipo: "despesa",
-  descricao: "x",
-  valor: 10,
-  categoria: "Outros",
-  subcategoria: null,
-  data: "2026-12-10",
-  recorrente: false,
-  data_fim: null,
-  contracheque: false,
-  pago: false,
-  receita_associada: null,
-  ...p,
-});
-
-test("finanças: projeção de recorrentes", () => {
-  const todas = [
-    tx({ id: "1", descricao: "Aluguel", data: "2026-10-05", recorrente: true, valor: 1000 }),
-    tx({ id: "2", descricao: "Curso", data: "2026-09-20", recorrente: true, data_fim: "2026-11-30" }), // terminou antes de dezembro
-    tx({ id: "3", descricao: "Futura", data: "2027-01-10", recorrente: true }), // começa depois
-    tx({ id: "4", descricao: "Mercado", data: "2026-12-03" }),
-    tx({ id: "5", descricao: "Antiga", data: "2026-11-03" }), // não recorrente de outro mês
-  ];
-  const dez = transacoesDoMes(todas, "2026-12", new Set());
-  assert.deepEqual(dez.map((t) => `${t.id}:${t.data}:${t.virtual}`).sort(), ["1:2026-12-05:true", "4:2026-12-03:false"]);
-});
-
-test("finanças: não duplica quando já há lançamento real do mês (mesma descrição, categoria e tipo)", () => {
-  const todas = [
-    tx({ id: "1", descricao: "Internet", categoria: "Moradia", data: "2026-10-05", recorrente: true }),
-    tx({ id: "2", descricao: "internet", categoria: "moradia", data: "2026-12-07" }),
-  ];
-  const dez = transacoesDoMes(todas, "2026-12", new Set());
-  assert.equal(dez.length, 1);
-  assert.equal(dez[0].virtual, false);
-});
-
-test("finanças: KPIs (pagas x projetadas) e pagamentos por mês", () => {
-  const todas = [
-    tx({ id: "r", tipo: "receita", descricao: "Salário", valor: 5000, data: "2026-12-05" }),
-    tx({ id: "a", descricao: "Aluguel", valor: 1500.5, data: "2026-10-05", recorrente: true }), // projetada (virtual)
-    tx({ id: "b", descricao: "Luz", valor: 200.25, data: "2026-12-10", pago: true }), // paga (não recorrente)
-    tx({ id: "c", descricao: "Gás", valor: 100, data: "2026-12-11", pago: false }),
-    tx({ id: "d", descricao: "Seguro", valor: 300, data: "2026-12-12", recorrente: true }), // real recorrente
-  ];
-  // Aluguel (virtual) pago neste mês; Seguro (real recorrente) pago neste mês
-  const dez = transacoesDoMes(todas, "2026-12", new Set(["a", "d"]));
-  const k = calcularKpis(dez);
-  assert.equal(k.receitas, 5000);
-  assert.equal(k.despesasPagas, 1500.5 + 200.25 + 300);
-  assert.equal(k.despesasProjetadas, 100);
-  assert.equal(k.saldoReal, 5000 - 2000.75);
-  assert.equal(k.saldoProjetado, 5000 - 2000.75 - 100);
-  // sem pagamentos: recorrentes ficam projetadas
-  const k2 = calcularKpis(transacoesDoMes(todas, "2026-12", new Set()));
-  assert.equal(k2.despesasPagas, 200.25);
-  assert.equal(k2.despesasProjetadas, 1500.5 + 100 + 300);
-});
-
-test("finanças: soma em centavos não acumula erro de ponto flutuante", () => {
-  const todas = [0.1, 0.2, 0.3].map((v, i) => tx({ id: String(i), valor: v, data: "2026-12-01", pago: true }));
-  assert.equal(calcularKpis(transacoesDoMes(todas, "2026-12", new Set())).despesasPagas, 0.6);
-});
-
-test("finanças: agregação por categoria e vínculos com receita", () => {
-  const dez = transacoesDoMes(
-    [
-      tx({ id: "r", tipo: "receita", descricao: "Salário", categoria: "Salário", valor: 5000, data: "2026-12-05" }),
-      tx({ id: "1", categoria: "Moradia", valor: 1500, data: "2026-12-06", receita_associada: "Salário" }),
-      tx({ id: "2", categoria: "Moradia", valor: 500, data: "2026-12-07" }),
-      tx({ id: "3", categoria: "Lazer", valor: 250, data: "2026-12-08", receita_associada: "Salário" }),
-    ],
-    "2026-12",
-    new Set(),
-  );
-  const ag = agregarPorCategoria(dez);
-  assert.deepEqual(ag.despesas, [
-    { categoria: "Moradia", valor: 2000 },
-    { categoria: "Lazer", valor: 250 },
-  ]);
-  assert.deepEqual(ag.receitas, [{ categoria: "Salário", valor: 5000 }]);
-  assert.deepEqual(ag.resumo.map((l) => l.categoria), ["Lazer", "Moradia", "Salário"]); // ordem alfabética
-  assert.equal(ag.resumo.find((l) => l.categoria === "Moradia")?.saldo, -2000);
-  const v = vinculosPorReceita(dez).get("Salário");
-  assert.equal(v?.total, 1750);
-  assert.equal(v?.saldo, 3250);
-  assert.equal(v?.despesas.length, 2);
-});
-
-test("finanças: formatação e meses", () => {
+// ===== formatação =====
+test("fmtBRL formata em reais", () => {
   assert.equal(fmtBRL(1234.5).replace(/ /g, " "), "R$ 1.234,50");
-  assert.equal(mesAnterior("2026-01"), "2025-12");
-  assert.equal(mesSeguinte("2026-12"), "2027-01");
-  assert.equal(mesAnterior("2026-03"), "2026-02");
-});
-
-test("validação: transação aceita valor em formato brasileiro e recusa data final anterior", () => {
-  const base = { tipo: "despesa", descricao: "Teste", categoria: "Outros", data: "2026-12-10", recorrente: "on", subcategoria: "", data_fim: "", contracheque: undefined, receita_associada: "" };
-  const ok = transacaoSchema.safeParse({ ...base, valor: "1.234,56" });
-  assert.equal(ok.success, true);
-  if (ok.success) {
-    assert.equal(ok.data.valor, 1234.56);
-    assert.equal(ok.data.recorrente, true);
-    assert.equal(ok.data.contracheque, false);
-    assert.equal(ok.data.subcategoria, null);
-  }
-  assert.equal(transacaoSchema.safeParse({ ...base, valor: "0" }).success, false);
-  assert.equal(transacaoSchema.safeParse({ ...base, valor: "abc" }).success, false);
-  assert.equal(transacaoSchema.safeParse({ ...base, valor: "10", data_fim: "2026-11-01" }).success, false);
-  assert.equal(transacaoSchema.safeParse({ ...base, valor: "10", tipo: "outro" }).success, false);
 });

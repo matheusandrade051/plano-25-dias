@@ -45,14 +45,15 @@ No **SQL Editor → New query**, cole o conteúdo de cada arquivo de `supabase/m
 3. `0003_add_water.sql` — pode repetir.
 4. `0004_agenda_demandas.sql` — colegas, setores, demandas, subdemandas e responsáveis.
 5. `0005_agenda_rotina_metas.sql` — rotina da semana, metas e submetas.
-6. `0006_agenda_financas.sql` — categorias, transações e pagamentos.
+6. `0006_agenda_financas.sql` — finanças antigas (removidas pela 0009).
 7. `0007_agenda_favoritos.sql` — atalhos da aba Favoritos.
 8. `0008_fin_listas.sql` — finanças estilo To Do (listas e despesas).
+9. `0009_remove_fin_antigo.sql` — apaga as finanças antigas (visão mensal) e os dados delas.
 
-Os arquivos 0002 a 0008 são idempotentes (rodar de novo não dá erro nem apaga dados).
+Os arquivos 0002 a 0009 são idempotentes (rodar de novo não dá erro nem apaga dados).
 
 Conferência: **Table Editor** deve listar `ag_colegas`, `ag_setores`, `ag_demandas`, `ag_subdemandas`, `ag_demanda_responsaveis`,
-`ag_rotina_blocos`, `ag_metas`, `ag_submetas`, `ag_fin_categorias`, `ag_fin_transacoes` e `ag_fin_pagamentos`, todas com o selo **RLS enabled**.
+`ag_rotina_blocos`, `ag_metas`, `ag_submetas`, `ag_favoritos`, `ag_fin_listas` e `ag_fin_itens`, todas com o selo **RLS enabled**.
 
 <details>
 <summary>Alternativa pela linha de comando (supabase CLI)</summary>

@@ -2,6 +2,11 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Datas no formato AAAA-MM-DD.
 
+## [2.3.0] - 2026-12-06
+
+### Removido
+- Finanças antigas (visão mensal, nova transação, categorias e gráficos), junto com os dados: migration `0009_remove_fin_antigo` apaga `ag_fin_categorias`, `ag_fin_transacoes` e `ag_fin_pagamentos`. O importador não lê mais `financas.json`. As finanças agora são só as listas no estilo To Do.
+
 ## [2.2.0] - 2026-12-06
 
 ### Adicionado

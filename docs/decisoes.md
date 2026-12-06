@@ -12,6 +12,7 @@ Formato: data, decisão, motivo, quem.
 | 2026-12-06 | Prioridade = coluna `posicao` (menor = mais prioritária) com botões subir/descer; sem arrastar | Arrastar é ruim no celular e exigiria biblioteca no cliente | Claude |
 | 2026-12-06 | Kanban no celular = uma coluna por vez (abas) + modo lista | Três colunas lado a lado não cabem numa tela de 390 px | Claude |
 | 2026-12-06 | Recorrentes de finanças: uma linha + projeção calculada na tela; pago por mês em `ag_fin_pagamentos` | Igual ao original (sem gravar linhas virtuais); pago de recorrente é por mês | Claude |
+| 2026-12-06 | Finanças só no estilo To Do; visão mensal antiga e tabelas `ag_fin_categorias/transacoes/pagamentos` apagadas (0009) | Pedido do dono: um só jeito de controlar | Claude |
 | 2026-12-06 | Categorias de finanças: se o usuário não tiver nenhuma, os formulários usam a lista padrão do original; botão "Criar categorias padrão" | Funciona de primeira sem semear dados em segredo | Claude |
 | 2026-12-06 | Removida a ação "Limpar todas as despesas" do original | Ação destrutiva em massa; no celular o risco de toque errado é maior. Excluir é item a item, com confirmação | Claude (**dono pode pedir de volta**) |
 | 2026-12-06 | Importação só insere o que falta; nunca atualiza nem apaga | Rodar de novo (ou depois de editar no app) não destrói nada | Claude |

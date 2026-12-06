@@ -90,7 +90,7 @@ Passo a passo em [PUBLICAR.md, seção 4](PUBLICAR.md).
 ## Estrutura
 
 ```
-supabase/migrations/      SQL do banco (0001 a 0008; 0002 a 0008 são idempotentes)
+supabase/migrations/      SQL do banco (0001 a 0009; 0002 a 0009 são idempotentes)
 public/                   manifest.json e ícones (PWA)
 scripts/                  importar-agenda.ts (CLI) e agenda/transformar.ts (regras de conversão, testadas)
 testes/                   testes (node:test via tsx): npm test

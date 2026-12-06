@@ -1,5 +1,10 @@
 // Finanças no estilo To Do: regras puras (servem no servidor e no navegador).
 
+/** R$ 1.234,56 */
+export function fmtBRL(valor: number): string {
+  return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(valor);
+}
+
 export type ItemFin = {
   id: string;
   lista_id: string;

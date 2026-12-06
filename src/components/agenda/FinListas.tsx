@@ -16,8 +16,7 @@ import {
   marcarPago,
   type Resultado,
 } from "@/app/(app)/agenda/financas/listas-actions";
-import { fmtBRL } from "@/lib/agenda/financas";
-import { ordenarItens, parseValorBR, separarNomeValor, totaisLista, type ItemFin, type ListaFin } from "@/lib/agenda/fin-listas";
+import { fmtBRL, ordenarItens, parseValorBR, separarNomeValor, totaisLista, type ItemFin, type ListaFin } from "@/lib/agenda/fin-listas";
 
 // ===================== Painel de listas (receitas) =====================
 
@@ -87,9 +86,6 @@ export function PainelListas({ listas, atual }: { listas: ListaFin[]; atual: str
         {erro && <p className="px-2 text-xs text-red-600 dark:text-red-400">{erro}</p>}
       </form>
 
-      <Link href="/agenda/financas/mensal" className="mt-1 block rounded-lg px-2 py-2 text-xs text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800">
-        📅 Visão mensal (recorrentes e gráficos)
-      </Link>
     </aside>
   );
 }

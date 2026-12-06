@@ -1,12 +1,10 @@
 // Leitura dos dados da área Agenda (uso em Server Components). Todas as consultas passam pela RLS
 // e filtram também por user_id; em caso de erro lançam mensagem genérica (sem vazar detalhe do banco).
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isMesISO } from "./financas";
 import type { ItemFin, ListaFin } from "./fin-listas";
 import { hhmm } from "./rotina";
 import type {
   BlocoRotina,
-  CategoriaFin,
   CategoriaMeta,
   CategoriaRotina,
   Colega,
@@ -16,8 +14,6 @@ import type {
   StatusDemanda,
   Subdemanda,
   Submeta,
-  TipoTransacao,
-  Transacao,
 } from "./types";
 
 type Linha = Record<string, unknown>;
@@ -204,73 +200,4 @@ export async function carregarMetas(supabase: SupabaseClient, userId: string): P
     concluida: Boolean(m.concluida),
     subs: subs.get(String(m.id)) ?? [],
   }));
-}
-
-export async function carregarCategoriasFin(supabase: SupabaseClient, userId: string): Promise<CategoriaFin[]> {
-  const { data, error } = await supabase
-    .from("ag_fin_categorias")
-    .select("id, tipo, nome, subcategorias")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: true });
-  if (error) throw new Error("Não foi possível carregar as categorias. Tente de novo.");
-  return ((data ?? []) as Linha[]).map((c) => ({
-    id: String(c.id),
-    tipo: c.tipo as TipoTransacao,
-    nome: String(c.nome),
-    subcategorias: (c.subcategorias as string[] | null) ?? [],
-  }));
-}
-
-function paraTransacao(t: Linha): Transacao {
-  return {
-    id: String(t.id),
-    tipo: t.tipo as TipoTransacao,
-    descricao: String(t.descricao),
-    valor: Number(t.valor),
-    categoria: String(t.categoria),
-    subcategoria: (t.subcategoria as string | null) ?? null,
-    data: String(t.data),
-    recorrente: Boolean(t.recorrente),
-    data_fim: (t.data_fim as string | null) ?? null,
-    contracheque: Boolean(t.contracheque),
-    pago: Boolean(t.pago),
-    receita_associada: (t.receita_associada as string | null) ?? null,
-  };
-}
-
-const COLUNAS_TRANSACAO = "id, tipo, descricao, valor, categoria, subcategoria, data, recorrente, data_fim, contracheque, pago, receita_associada";
-
-/**
- * Transações que podem aparecer em `mes` (AAAA-MM): as do mês e as recorrentes iniciadas até o fim do mês
- * (a projeção é calculada em lib/agenda/financas.ts). Também devolve os pagamentos do mês.
- */
-export async function carregarTransacoesDoMes(
-  supabase: SupabaseClient,
-  userId: string,
-  mes: string,
-): Promise<{ transacoes: Transacao[]; pagosNoMes: Set<string> }> {
-  // O mês entra numa expressão de filtro (.or): só aceita AAAA-MM válido.
-  if (!isMesISO(mes)) throw new Error("Mês inválido.");
-  const [ano, m] = mes.split("-").map(Number);
-  const proximo = m === 12 ? `${ano + 1}-01-01` : `${ano}-${String(m + 1).padStart(2, "0")}-01`;
-  const [tx, pg] = await Promise.all([
-    supabase
-      .from("ag_fin_transacoes")
-      .select(COLUNAS_TRANSACAO)
-      .eq("user_id", userId)
-      .lt("data", proximo)
-      .or(`recorrente.eq.true,data.gte.${mes}-01`),
-    supabase.from("ag_fin_pagamentos").select("transacao_id").eq("user_id", userId).eq("mes", mes).eq("pago", true),
-  ]);
-  if (tx.error || pg.error) throw new Error("Não foi possível carregar as finanças. Tente de novo.");
-  return {
-    transacoes: ((tx.data ?? []) as Linha[]).map(paraTransacao),
-    pagosNoMes: new Set(((pg.data ?? []) as Linha[]).map((p) => String(p.transacao_id))),
-  };
-}
-
-export async function carregarTransacao(supabase: SupabaseClient, userId: string, id: string): Promise<Transacao | null> {
-  const { data, error } = await supabase.from("ag_fin_transacoes").select(COLUNAS_TRANSACAO).eq("user_id", userId).eq("id", id).maybeSingle();
-  if (error) throw new Error("Não foi possível carregar a transação. Tente de novo.");
-  return data ? paraTransacao(data as Linha) : null;
 }

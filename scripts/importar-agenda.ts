@@ -16,7 +16,7 @@
  * Variáveis de ambiente (nunca no código): NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY (do .env.local),
  * AGENDA_EMAIL e AGENDA_SENHA (só com --aplicar).
  *
- * Não lê: fotos dos colegas, financas_senha.txt, reuniões, gadget. Não imprime conteúdo dos registros.
+ * Não lê: fotos dos colegas, finanças antigas (financas.json e a senha), reuniões, gadget. Não imprime conteúdo dos registros.
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { existsSync, readFileSync } from "node:fs";
@@ -224,46 +224,6 @@ async function aplicar(supabase: SupabaseClient, t: Transformado): Promise<Placa
   );
   marca("ag_submetas", submetasNovas.length, t.metas.reduce((n, m) => n + m.subs.length, 0) - submetasNovas.length);
 
-  // --- categorias de finanças (por tipo + nome) ---
-  const catsExistentes = new Set((await lerTudo(supabase, "ag_fin_categorias", "tipo, nome")).map((c) => `${c.tipo}|${c.nome}`));
-  const catsNovas = t.categorias.filter((c) => !catsExistentes.has(`${c.tipo}|${c.nome}`));
-  await inserir(supabase, "ag_fin_categorias", catsNovas.map((c) => ({ ...c })));
-  marca("ag_fin_categorias", catsNovas.length, t.categorias.length - catsNovas.length);
-
-  // --- transações e pagamentos ---
-  const txExistentes = await lerTudo(supabase, "ag_fin_transacoes", "id, origem_id");
-  const idTx = new Map<number, string>(txExistentes.filter((x) => x.origem_id !== null).map((x) => [Number(x.origem_id), String(x.id)]));
-  const txNovas = t.transacoes.filter((x) => !idTx.has(x.origem_id));
-  const txCriadas = await inserir(
-    supabase,
-    "ag_fin_transacoes",
-    txNovas.map((x) => ({
-      origem_id: x.origem_id,
-      tipo: x.tipo,
-      descricao: x.descricao,
-      valor: x.valor,
-      categoria: x.categoria,
-      subcategoria: x.subcategoria,
-      data: x.data,
-      recorrente: x.recorrente,
-      data_fim: x.data_fim,
-      contracheque: x.contracheque,
-      pago: x.pago,
-      receita_associada: x.receita_associada,
-      created_at: x.created_at ?? agora,
-      updated_at: x.created_at ?? agora,
-    })),
-    "id, origem_id",
-  );
-  for (const x of txCriadas) idTx.set(Number(x.origem_id), String(x.id));
-  marca("ag_fin_transacoes", txNovas.length, t.transacoes.length - txNovas.length);
-
-  const pagExistentes = new Set((await lerTudo(supabase, "ag_fin_pagamentos", "transacao_id, mes")).map((p) => `${p.transacao_id}|${p.mes}`));
-  const pagTodos = t.transacoes.flatMap((x) => x.pagamentos.map((p) => ({ transacao_id: idTx.get(x.origem_id), mes: p.mes, pago: p.pago })));
-  const pagNovos = pagTodos.filter((p) => !pagExistentes.has(`${p.transacao_id}|${p.mes}`));
-  await inserir(supabase, "ag_fin_pagamentos", pagNovos);
-  marca("ag_fin_pagamentos", pagNovos.length, pagTodos.length - pagNovos.length);
-
   return placar;
 }
 
@@ -287,7 +247,6 @@ async function main() {
     demandas: lerJson(pasta, "demandas_cic.json"),
     rotina: lerJson(pasta, "rotina_semana.json"),
     metas: lerJson(pasta, "metas.json"),
-    financas: lerJson(pasta, "financas.json"),
   };
   const t = transformar(origem);
   resumo(t, origem);

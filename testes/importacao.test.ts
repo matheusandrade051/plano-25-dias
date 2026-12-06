@@ -47,20 +47,6 @@ const origemFicticia = {
       { id: 3004, titulo: "Meta B", categoria: "Outra", prazo: "", concluida: true },
     ],
   },
-  financas: {
-    categorias_receita: ["Salário", "Outros"],
-    categorias_despesa: ["Moradia", "Lazer"],
-    subcategorias_receita: {},
-    subcategorias_despesa: { Moradia: ["Aluguel", "Luz", "Aluguel"] },
-    transacoes: [
-      { id: 4001, tipo: "receita", descricao: "Salário", valor: 5000, categoria: "Salário", data: "2026-12-05", recorrente: true, data_fim: "", criada_em: "2026-12-05 08:00" },
-      { id: 4002, tipo: "despesa", descricao: "Aluguel", valor: 1500.555, categoria: "Moradia", subcategoria: "Aluguel", data: "2026-12-06", recorrente: true, pagamentos: { "2026-12": true, "2027-01": false, "x": true }, receita_associada: "Salário", contracheque: true },
-      { id: 4003, tipo: "despesa", descricao: "Cinema", valor: 0, categoria: "Lazer", data: "2026-12-07" },
-      { id: 4004, tipo: "outro", descricao: "Tipo ruim", valor: 10, categoria: "Lazer", data: "2026-12-07" },
-      { id: 4005, tipo: "despesa", descricao: "Data ruim", valor: 10, categoria: "Lazer", data: "2026-02-30" },
-      { id: 4006, tipo: "despesa", descricao: "Pago simples", valor: 20, categoria: "Lazer", data: "2026-12-08", pago: true, recorrente: false, pagamentos: { "2026-12": true } },
-    ],
-  },
 };
 
 test("importação: converte formatos do app antigo", () => {
@@ -109,40 +95,29 @@ test("importação: rotina descarta horário/dia inválidos e normaliza", () => 
   ]);
 });
 
-test("importação: metas e finanças", () => {
+test("importação: metas", () => {
   const t = transformar(origemFicticia);
   assert.deepEqual(t.metas.map((m) => [m.origem_id, m.categoria, m.prazo, m.concluida, m.subs.length]), [
     [3001, "Saúde", "2027-01-31", false, 2],
     [3004, "Outros", null, true, 0],
   ]);
   assert.equal(t.metas[0].subs[1].prazo, "2026-12-20");
-  assert.deepEqual(t.categorias.find((c) => c.nome === "Moradia")?.subcategorias, ["Aluguel", "Luz"]);
-  assert.equal(t.categorias.length, 4);
-  assert.deepEqual(t.transacoes.map((x) => x.origem_id), [4001, 4002, 4006]);
-  const aluguel = t.transacoes[1];
-  assert.equal(aluguel.valor, 1500.56); // arredondado para centavos
-  assert.deepEqual(aluguel.pagamentos, [{ mes: "2026-12", pago: true }, { mes: "2027-01", pago: false }]); // "x" descartado
-  assert.equal(aluguel.receita_associada, "Salário");
-  assert.equal(aluguel.contracheque, true);
-  assert.equal(t.transacoes[2].pagamentos.length, 0); // pagamentos só valem para recorrentes
-  assert.equal(t.transacoes[2].pago, true);
 });
 
 test("importação: problemas não vazam conteúdo e as contagens fecham", () => {
   const t = transformar(origemFicticia);
   const texto = JSON.stringify(t.problemas);
-  for (const segredo of ["Relatório mensal", "Cinema", "Salário", "ana@exemplo.test", "Tipo ruim"]) assert.equal(texto.includes(segredo), false, segredo);
+  for (const segredo of ["Relatório mensal", "Sub A1", "ana@exemplo.test", "Invertido"]) assert.equal(texto.includes(segredo), false, segredo);
   const erros = t.problemas.filter((p) => p.nivel === "erro");
-  assert.equal(erros.length, 10);
+  assert.equal(erros.length, 7);
   const c = Object.fromEntries(contar(t, origemFicticia).map((x) => [x.tabela, x]));
   assert.deepEqual([c.ag_demandas.lidos, c.ag_demandas.importaveis], [6, 3]);
   assert.deepEqual([c.ag_subdemandas.lidos, c.ag_subdemandas.importaveis], [3, 2]);
-  assert.deepEqual([c.ag_fin_transacoes.lidos, c.ag_fin_transacoes.importaveis], [6, 3]);
   assert.deepEqual([c.ag_rotina_blocos.lidos, c.ag_rotina_blocos.importaveis], [4, 2]);
 });
 
 test("importação: entradas vazias ou malformadas não quebram", () => {
-  const t = transformar({ cic: null, demandas: "x", rotina: [], metas: 5, financas: undefined });
-  assert.equal(t.colegas.length + t.demandas.length + t.blocos.length + t.metas.length + t.transacoes.length, 0);
+  const t = transformar({ cic: null, demandas: "x", rotina: [], metas: 5 });
+  assert.equal(t.colegas.length + t.demandas.length + t.blocos.length + t.metas.length, 0);
   assert.equal(t.problemas.length, 0);
 });

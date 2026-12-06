@@ -4,7 +4,7 @@
 // Regras:
 //  * nada é inventado: registro inválido vira "erro" (não é importado) e valor fora do limite de texto vira "aviso" (é truncado);
 //  * os problemas guardam só o id antigo e o motivo, nunca o conteúdo do registro (dado pessoal);
-//  * fotos dos colegas e a senha das finanças NÃO são lidas.
+//  * fotos dos colegas e as finanças antigas (financas.json, senha) NÃO são lidas.
 
 export type Problema = { nivel: "erro" | "aviso"; tabela: string; ref: string; motivo: string };
 
@@ -34,30 +34,11 @@ export type DemandaRow = {
 export type BlocoRow = { origem_id: number; dia: number; inicio: string; fim: string; titulo: string; categoria: string };
 export type SubmetaRow = { origem_id: number; titulo: string; prazo: string | null; concluida: boolean; posicao: number };
 export type MetaRow = { origem_id: number; titulo: string; categoria: string; prazo: string | null; concluida: boolean; subs: SubmetaRow[] };
-export type CategoriaRow = { tipo: "receita" | "despesa"; nome: string; subcategorias: string[] };
-export type TransacaoRow = {
-  origem_id: number;
-  tipo: "receita" | "despesa";
-  descricao: string;
-  valor: number;
-  categoria: string;
-  subcategoria: string | null;
-  data: string;
-  recorrente: boolean;
-  data_fim: string | null;
-  contracheque: boolean;
-  pago: boolean;
-  receita_associada: string | null;
-  created_at: string | null;
-  pagamentos: Array<{ mes: string; pago: boolean }>;
-};
-
 export type Origem = {
   cic?: unknown;
   demandas?: unknown;
   rotina?: unknown;
   metas?: unknown;
-  financas?: unknown;
 };
 
 export type Transformado = {
@@ -66,8 +47,6 @@ export type Transformado = {
   demandas: DemandaRow[];
   blocos: BlocoRow[];
   metas: MetaRow[];
-  categorias: CategoriaRow[];
-  transacoes: TransacaoRow[];
   problemas: Problema[];
 };
 
@@ -311,70 +290,9 @@ export function transformar(origem: Origem): Transformado {
     metas.push({ origem_id: id, titulo, categoria, prazo: dataOuNull(o.prazo, "ag_metas", ref, "prazo"), concluida: o.concluida === true, subs });
   });
 
-  // ===== Finanças (financas.json) =====
-  const fin = obj(origem.financas);
-  const categorias: CategoriaRow[] = [];
-  for (const [tipo, chaveLista, chaveSub] of [
-    ["receita", "categorias_receita", "subcategorias_receita"],
-    ["despesa", "categorias_despesa", "subcategorias_despesa"],
-  ] as const) {
-    const subs = obj(fin[chaveSub]);
-    const vistos = new Set<string>();
-    for (const c of lista(fin[chaveLista])) {
-      const nome = str(c).slice(0, 60);
-      if (!nome || vistos.has(nome)) continue;
-      vistos.add(nome);
-      const subcategorias = [...new Set(lista(subs[nome]).map((s) => str(s).slice(0, 60)).filter(Boolean))].slice(0, 50);
-      categorias.push({ tipo, nome, subcategorias });
-    }
-  }
+  // Finanças (financas.json) não são mais importadas: o app usa listas no estilo To Do (ag_fin_listas).
 
-  const transacoes: TransacaoRow[] = [];
-  const idsTx = new Set<number>();
-  lista(fin.transacoes).forEach((t, i) => {
-    const o = obj(t);
-    const id = idAntigo(o.id);
-    const ref = `transação id ${id ?? `#${i + 1}`}`;
-    if (id === null) return erro("ag_fin_transacoes", ref, "id inválido");
-    if (idsTx.has(id)) return erro("ag_fin_transacoes", ref, "id repetido");
-    const tipo = str(o.tipo);
-    if (tipo !== "receita" && tipo !== "despesa") return erro("ag_fin_transacoes", ref, "tipo inválido");
-    const descricao = texto(o.descricao, 120, "ag_fin_transacoes", ref, "descrição");
-    if (!descricao) return erro("ag_fin_transacoes", ref, "sem descrição");
-    const valorBruto = typeof o.valor === "number" ? o.valor : Number(str(o.valor));
-    if (!Number.isFinite(valorBruto) || valorBruto <= 0 || valorBruto >= 1_000_000_000) return erro("ag_fin_transacoes", ref, "valor inválido (precisa ser maior que zero)");
-    const data = dataISO(o.data);
-    if (!data) return erro("ag_fin_transacoes", ref, "data inválida");
-    const categoria = texto(o.categoria, 60, "ag_fin_transacoes", ref, "categoria");
-    if (!categoria) return erro("ag_fin_transacoes", ref, "sem categoria");
-    idsTx.add(id);
-
-    const pagamentos: Array<{ mes: string; pago: boolean }> = [];
-    for (const [mes, pago] of Object.entries(obj(o.pagamentos))) {
-      if (/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) pagamentos.push({ mes, pago: pago === true });
-      else aviso("ag_fin_pagamentos", ref, "mês de pagamento inválido (ignorado)");
-    }
-    const recorrente = o.recorrente === true;
-
-    transacoes.push({
-      origem_id: id,
-      tipo,
-      descricao,
-      valor: Math.round(valorBruto * 100) / 100,
-      categoria,
-      subcategoria: textoOuNull(o.subcategoria, 60, "ag_fin_transacoes", ref, "subcategoria"),
-      data,
-      recorrente,
-      data_fim: recorrente ? dataOuNull(o.data_fim, "ag_fin_transacoes", ref, "data final") : null,
-      contracheque: o.contracheque === true,
-      pago: o.pago === true,
-      receita_associada: tipo === "despesa" ? textoOuNull(o.receita_associada, 120, "ag_fin_transacoes", ref, "receita associada") : null,
-      created_at: timestampSP(o.criada_em),
-      pagamentos: recorrente ? pagamentos : [],
-    });
-  });
-
-  return { colegas, setores, demandas, blocos, metas, categorias, transacoes, problemas };
+  return { colegas, setores, demandas, blocos, metas, problemas };
 }
 
 export type Contagem = { tabela: string; lidos: number; importaveis: number };
@@ -386,7 +304,6 @@ export function contar(t: Transformado, origem: Origem): Contagem[] {
   const subsMeta = t.metas.reduce((s, m) => s + m.subs.length, 0);
   const lidosSubsDem = lista(obj(origem.demandas).demandas).reduce<number>((s, d) => s + lista(obj(d).subs).length, 0);
   const lidosSubsMeta = lista(obj(origem.metas).metas).reduce<number>((s, m) => s + lista(obj(m).subs).length, 0);
-  const lidosCats = lista(obj(origem.financas).categorias_receita).length + lista(obj(origem.financas).categorias_despesa).length;
   return [
     { tabela: "ag_colegas", lidos: lidos(obj(origem.cic).colegas), importaveis: t.colegas.length },
     { tabela: "ag_setores", lidos: lidos(obj(origem.demandas).setores), importaveis: t.setores.length },
@@ -396,8 +313,5 @@ export function contar(t: Transformado, origem: Origem): Contagem[] {
     { tabela: "ag_rotina_blocos", lidos: lidos(obj(origem.rotina).blocos), importaveis: t.blocos.length },
     { tabela: "ag_metas", lidos: lidos(obj(origem.metas).metas), importaveis: t.metas.length },
     { tabela: "ag_submetas", lidos: lidosSubsMeta, importaveis: subsMeta },
-    { tabela: "ag_fin_categorias", lidos: lidosCats, importaveis: t.categorias.length },
-    { tabela: "ag_fin_transacoes", lidos: lidos(obj(origem.financas).transacoes), importaveis: t.transacoes.length },
-    { tabela: "ag_fin_pagamentos", lidos: t.transacoes.reduce((s, x) => s + x.pagamentos.length, 0), importaveis: t.transacoes.reduce((s, x) => s + x.pagamentos.length, 0) },
   ];
 }

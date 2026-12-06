@@ -35,7 +35,6 @@ Fluxo de uma gravação: formulário → Server Action → `requireUser()` → v
 | `/agenda/rotina` | Rotina; `?dia=0..6` (0 = segunda) |
 | `/agenda/metas` | Metas e submetas; `?mostrar=`, `?cat=` |
 | `/agenda/financas` | Finanças estilo To Do: listas (receitas) e despesas; `?lista=<id>` |
-| `/agenda/financas/mensal`, `/nova`, `/[id]`, `/categorias` | Visão mensal antiga (recorrentes, gráficos); `?mes=AAAA-MM`, `?aba=categorias` |
 | `/agenda/favoritos` | Atalhos para sites e apps |
 | `/agenda/demandas/exportar` | Gerar Markdown das demandas; `?ids=<id>,<id>` |
 
@@ -52,8 +51,7 @@ ag_rotina_blocos   (dia 0-6, inicio/fim, categoria)
 
 ag_metas ──< ag_submetas
 
-ag_fin_categorias  (tipo, nome, subcategorias text[])
-ag_fin_transacoes ──< ag_fin_pagamentos  (pago por mês, só para recorrentes)
+ag_fin_listas ──< ag_fin_itens  (estilo To Do: receita da lista, despesas com pago/importante)
 ```
 
 Convenções: `user_id uuid default auth.uid()` + RLS owner-only (select/insert/update/delete); `origem_id` (id no app antigo) com
