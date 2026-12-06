@@ -1,7 +1,8 @@
 import { getSession } from "@/lib/auth";
 import { carregarFavoritos } from "@/lib/agenda/data";
 import { Card, PageHeader, btnPrimaryCls } from "@/components/ui";
-import { FavIcone, FavoritoItem, NovoFavoritoForm, dominio } from "@/components/agenda/Favoritos";
+import { FavIcone, FavoritoItem, NovoFavoritoForm } from "@/components/agenda/Favoritos";
+import { dominio } from "@/lib/agenda/favoritos";
 import { Vazio } from "@/components/agenda/ui";
 
 export default async function FavoritosPage() {

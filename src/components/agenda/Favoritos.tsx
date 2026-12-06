@@ -6,16 +6,8 @@ import { FormMessage } from "@/components/FormMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Label, btnDangerCls, btnSecondaryCls, inputCls } from "@/components/ui";
 import type { Favorito } from "@/lib/agenda/types";
+import { dominio } from "@/lib/agenda/favoritos";
 import { iconBtnCls } from "./ui";
-
-/** Domínio sem "www." para exibir. */
-export function dominio(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
 
 /** Ícone do site (favicon do próprio domínio); se não carregar, mostra a inicial. */
 export function FavIcone({ fav, tamanho = "h-10 w-10" }: { fav: Favorito; tamanho?: string }) {
