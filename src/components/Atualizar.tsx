@@ -20,7 +20,7 @@ export function BotaoAtualizar() {
       }}
       aria-label="Atualizar página"
       title="Atualizar página"
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-200/70 text-xl text-slate-600 active:scale-95 dark:bg-slate-800/70 dark:text-slate-300"
+      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-200/70 text-xl text-slate-600 active:scale-95 dark:bg-slate-800/70 dark:text-slate-300"
     >
       <span className={girando ? "animate-spin" : ""} aria-hidden>
         ↻

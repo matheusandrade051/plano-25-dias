@@ -26,7 +26,7 @@ export default async function NovaTransacaoPage({ searchParams }: { searchParams
   const dataInicial = mes === hoje.slice(0, 7) ? hoje : `${mes}-01`;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <VoltarLink href={`/agenda/financas?mes=${mes}`}>Finanças</VoltarLink>
       <PageHeader title={tipo === "receita" ? "Nova receita" : "Nova despesa"} />
       <Card>

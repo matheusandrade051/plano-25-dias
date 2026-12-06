@@ -88,7 +88,7 @@ export default async function HistoricoPage() {
     }));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <PageHeader title="Histórico" subtitle="Seus dias, do mais recente ao mais antigo." />
 
       {weekSummaries.length > 0 && (

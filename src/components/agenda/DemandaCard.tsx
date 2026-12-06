@@ -30,10 +30,10 @@ export function DemandaCard({
   const outros = STATUS_DEMANDA.filter((s) => s !== demanda.status);
 
   return (
-    <li className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <li className="group rounded-xl border border-slate-200 bg-white p-3 transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700">
       <Link href={`/agenda/demandas/${demanda.id}`} className="block">
-        <p className="font-semibold leading-snug">{demanda.titulo}</p>
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <p className="text-sm font-semibold leading-snug">{demanda.titulo}</p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-1">
           <Badge tom={sit.tom as Tom}>{sit.texto}</Badge>
           {demanda.prazo && <Badge>prazo {fullDateBR(demanda.prazo)}</Badge>}
           {demanda.setor && <Badge tom="info">{demanda.setor}</Badge>}
@@ -41,8 +41,8 @@ export function DemandaCard({
       </Link>
 
       {demanda.subs.length > 0 && (
-        <div className="mt-3">
-          <div className="mb-1 flex justify-between text-xs text-slate-500 dark:text-slate-400">
+        <div className="mt-2">
+          <div className="mb-1 flex justify-between text-[11px] text-slate-500 dark:text-slate-400">
             <span>Subdemandas</span>
             <span>
               {feitas}/{demanda.subs.length}
@@ -52,32 +52,32 @@ export function DemandaCard({
         </div>
       )}
 
-      {nomes.length > 0 && (
-        <div className="mt-3 flex -space-x-1.5">
-          {nomes.slice(0, 6).map((n) => (
-            <span key={n} className="rounded-full ring-2 ring-white dark:ring-slate-900">
-              <Avatar nome={n} />
-            </span>
-          ))}
-          {nomes.length > 6 && <span className="pl-3 text-xs text-slate-500">+{nomes.length - 6}</span>}
-        </div>
-      )}
-
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="mt-2 flex flex-wrap items-center gap-1">
+        {nomes.length > 0 && (
+          <div className="mr-1 flex -space-x-1">
+            {nomes.slice(0, 5).map((n) => (
+              <span key={n} className="rounded-full ring-2 ring-white dark:ring-slate-900">
+                <Avatar nome={n} tamanho="h-5 w-5 text-[8px]" />
+              </span>
+            ))}
+            {nomes.length > 5 && <span className="pl-2 text-[11px] text-slate-500">+{nomes.length - 5}</span>}
+          </div>
+        )}
         {outros.map((s) => (
-          <form key={s} action={moverDemanda}>
+          <form key={s} action={moverDemanda} className="flex">
             <input type="hidden" name="id" value={demanda.id} />
             <input type="hidden" name="status" value={s} />
             <SubmitButton
               pendingText="..."
-              className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 active:scale-95 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              title={`Mover para ${STATUS_LABELS[s]}`}
+              className="inline-flex h-6 items-center rounded-md px-1.5 text-[11px] text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 active:scale-95 disabled:opacity-60 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               {STATUS_ICONES[s]} {STATUS_LABELS[s]}
             </SubmitButton>
           </form>
         ))}
         {podeReordenar && (
-          <div className="ml-auto flex gap-1">
+          <div className="ml-auto flex">
             <form action={reordenarDemanda}>
               <input type="hidden" name="id" value={demanda.id} />
               <input type="hidden" name="direcao" value="cima" />

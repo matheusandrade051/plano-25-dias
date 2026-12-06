@@ -13,7 +13,7 @@ export default async function NovaDemandaPage({ searchParams }: { searchParams: 
   const statusInicial: StatusDemanda = STATUS_DEMANDA.includes(status as StatusDemanda) ? (status as StatusDemanda) : "nao_iniciada";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <VoltarLink href="/agenda">Demandas</VoltarLink>
       <PageHeader title="Nova demanda" subtitle="Depois de criar, você adiciona as subdemandas." />
       <Card>

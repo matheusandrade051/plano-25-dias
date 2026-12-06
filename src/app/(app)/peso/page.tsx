@@ -75,7 +75,7 @@ export default async function PesoPage() {
   const recent = [...logs].reverse().slice(0, 7);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <PageHeader title="Peso" subtitle={`Peso alvo: ${fmtKg(targetWeight)}`} />
 
       <Card title={todayLog ? "Atualizar peso" : "Registrar peso"}>

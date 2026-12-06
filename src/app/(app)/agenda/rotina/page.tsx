@@ -26,7 +26,7 @@ export default async function RotinaPage({ searchParams }: { searchParams: Promi
   const maxHoras = Math.max(1, ...horas.map((h) => h.horas));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <PageHeader title="Rotina da semana" subtitle={`Hoje: ${nomeDia(hojeDia)}`} />
 
       <Card>
@@ -67,7 +67,7 @@ export default async function RotinaPage({ searchParams }: { searchParams: Promi
 
       {/* Desktop: a semana inteira em 7 colunas; clicar no dia abre a edição ao lado. */}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-6">
-      <section aria-label="Semana" className="hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:block dark:border-slate-800 dark:bg-slate-900">
+      <section aria-label="Semana" className="hidden rounded-xl border border-slate-200 bg-white p-3 shadow-sm lg:block dark:border-slate-800 dark:bg-slate-900">
         <div className="grid grid-cols-7 gap-2">
           {DIAS_CURTO.map((nome, i) => {
             const ativo = i === dia;
@@ -113,7 +113,7 @@ export default async function RotinaPage({ searchParams }: { searchParams: Promi
         </div>
       </section>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
       <nav aria-label="Dias da semana" className="grid grid-cols-7 gap-1 lg:hidden">
         {DIAS_CURTO.map((nome, i) => {
           const ativo = i === dia;
@@ -122,7 +122,7 @@ export default async function RotinaPage({ searchParams }: { searchParams: Promi
               key={nome}
               href={`/agenda/rotina?dia=${i}`}
               aria-current={ativo ? "page" : undefined}
-              className={`flex min-h-12 flex-col items-center justify-center rounded-xl text-xs font-semibold ${
+              className={`flex min-h-10 flex-col items-center justify-center rounded-xl text-xs font-semibold ${
                 ativo
                   ? "bg-emerald-600 text-white"
                   : i === hojeDia
@@ -172,8 +172,8 @@ export default async function RotinaPage({ searchParams }: { searchParams: Promi
       )}
 
       {blocos.length > 0 && (
-        <details className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+        <details className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <summary className="min-h-9 cursor-pointer py-2 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
             ⚡ Editar a semana de uma vez
           </summary>
           <div className="mt-3">

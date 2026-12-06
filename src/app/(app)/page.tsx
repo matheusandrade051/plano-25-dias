@@ -51,7 +51,7 @@ export default async function HojePage() {
           : `Faltam ${fmt(settings.kcal_min - kcal)} kcal para o mínimo.`;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <PageHeader title={dayLabel} subtitle={`Hoje é ${weekdayName(today)}, ${fullDateBR(today)}`} />
 
       <Card title="Peso de hoje">
@@ -64,7 +64,7 @@ export default async function HojePage() {
                 {fmt(Math.abs(settings.start_weight_kg - todayWeight), 2)} kg desde o início
               </p>
             </div>
-            <Link href="/peso" className={`${btnSecondaryCls} min-h-11 py-2`}>
+            <Link href="/peso" className={`${btnSecondaryCls} min-h-9 py-2`}>
               Ver gráfico
             </Link>
           </div>
@@ -77,7 +77,7 @@ export default async function HojePage() {
       </Card>
 
       <Card title="Alimentação">
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div>
             <div className="mb-1 flex justify-between text-sm">
               <span className="font-medium">Calorias</span>

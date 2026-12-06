@@ -274,6 +274,19 @@ export async function excluirSub(formData: FormData): Promise<void> {
   revalidatePath("/", "layout");
 }
 
+/** Limpa subdemandas de uma demanda: só as concluídas ou todas. */
+export async function limparSubs(formData: FormData): Promise<void> {
+  const demandaId = idSchema.safeParse(formData.get("demanda_id"));
+  const modo = formData.get("modo");
+  if (!demandaId.success || (modo !== "concluidas" && modo !== "todas")) throw new Error("Pedido inválido.");
+  const { supabase, user } = await requireUser();
+  let q = supabase.from("ag_subdemandas").delete().eq("user_id", user.id).eq("demanda_id", demandaId.data);
+  if (modo === "concluidas") q = q.eq("feita", true);
+  const { error } = await q;
+  if (error) throw new Error("Não foi possível limpar as subdemandas.");
+  revalidatePath("/", "layout");
+}
+
 /** Sobe ou desce a subdemanda na prioridade (entre as pendentes da mesma demanda). */
 export async function reordenarSub(formData: FormData): Promise<void> {
   const subId = id(formData);

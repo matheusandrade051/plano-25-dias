@@ -30,7 +30,7 @@ export function MealItem({ meal }: { meal: Meal }) {
         {fmt(meal.kcal)} kcal · {fmt(meal.protein_g)} g de proteína
       </p>
       <div className="mt-2 flex gap-2">
-        <button type="button" onClick={() => setEditing(true)} className={`${btnSecondaryCls} min-h-11 flex-1 py-2`}>
+        <button type="button" onClick={() => setEditing(true)} className={`${btnSecondaryCls} min-h-9 flex-1 py-2`}>
           Editar
         </button>
         <form
@@ -41,7 +41,7 @@ export function MealItem({ meal }: { meal: Meal }) {
           }}
         >
           <input type="hidden" name="id" value={meal.id} />
-          <SubmitButton className={`${btnDangerCls} min-h-11 w-full py-2`} pendingText="Excluindo...">
+          <SubmitButton className={`${btnDangerCls} min-h-9 w-full py-2`} pendingText="Excluindo...">
             Excluir
           </SubmitButton>
         </form>

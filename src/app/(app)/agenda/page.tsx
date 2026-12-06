@@ -59,12 +59,15 @@ export default async function DemandasPage({ searchParams }: { searchParams: Pro
   const reordenavel = !resp && !setor;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <PageHeader
         title="Demandas"
         subtitle="Demandas do CIC, responsáveis e andamento."
         actions={
           <>
+            <Link href="/agenda/demandas/exportar" className={btnSecondarySmCls} title="Gerar Markdown das demandas para mandar ao Claude">
+              📝 Gerar MD
+            </Link>
             <Link href="/agenda/colegas" className={btnSecondarySmCls}>
               👥 Colegas
             </Link>
@@ -75,12 +78,15 @@ export default async function DemandasPage({ searchParams }: { searchParams: Pro
         }
       />
 
-      <div className="grid grid-cols-2 gap-2 lg:hidden">
+      <div className="grid grid-cols-[1fr_auto_auto] gap-2 lg:hidden">
         <Link href="/agenda/demandas/nova" className={btnPrimaryCls}>
           ＋ Nova demanda
         </Link>
-        <Link href="/agenda/colegas" className={btnSecondaryCls}>
-          👥 Colegas
+        <Link href="/agenda/demandas/exportar" className={btnSecondaryCls} aria-label="Gerar Markdown">
+          📝 MD
+        </Link>
+        <Link href="/agenda/colegas" className={btnSecondaryCls} aria-label="Colegas">
+          👥
         </Link>
       </div>
 
@@ -91,7 +97,7 @@ export default async function DemandasPage({ searchParams }: { searchParams: Pro
         </Notice>
       )}
 
-      <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:items-end lg:gap-4 lg:space-y-0">
+      <div className="space-y-3 lg:grid lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:items-end lg:gap-3 lg:space-y-0">
       <AbasLink
         rotulo="Modo de exibição"
         abas={[
@@ -150,9 +156,9 @@ export default async function DemandasPage({ searchParams }: { searchParams: Pro
       </div>
 
       {vista === "quadro" && (
-        <div className="hidden gap-4 lg:grid lg:grid-cols-3" aria-label="Quadro de demandas">
+        <div className="hidden gap-3 lg:grid lg:grid-cols-3" aria-label="Quadro de demandas">
           {colunas.map((col) => (
-            <section key={col.status} className="flex min-h-[200px] flex-col rounded-2xl bg-slate-100/80 p-3 dark:bg-slate-900/50">
+            <section key={col.status} className="flex min-h-[200px] flex-col rounded-xl bg-slate-100/80 p-3 dark:bg-slate-900/50">
               <h2 className="mb-3 flex items-center justify-between px-1 text-sm font-semibold">
                 <span>
                   {STATUS_ICONES[col.status]} {STATUS_LABELS[col.status]}
@@ -160,7 +166,7 @@ export default async function DemandasPage({ searchParams }: { searchParams: Pro
                 <span className="rounded-full bg-slate-300/70 px-2 text-xs dark:bg-slate-700">{col.itens.length}</span>
               </h2>
               {col.itens.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">Nada aqui.</p>
+                <p className="rounded-xl border border-dashed border-slate-300 p-3 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">Nada aqui.</p>
               ) : (
                 <ul className="space-y-3">
                   {col.itens.map((d, i) => (
@@ -185,7 +191,7 @@ export default async function DemandasPage({ searchParams }: { searchParams: Pro
           )}
         </Vazio>
       ) : (
-        <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 xl:grid-cols-3">
+        <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 xl:grid-cols-3">
           {lista.map((d, i) => (
             <DemandaCard key={d.id} demanda={d} colegas={colegas} hoje={hoje} podeReordenar={vista === "quadro" && reordenavel} primeira={i === 0} ultima={i === lista.length - 1} />
           ))}

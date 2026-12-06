@@ -86,7 +86,7 @@ export function TransacaoForm({
         </div>
       </div>
 
-      <label className="flex min-h-11 items-center gap-2 text-sm">
+      <label className="flex min-h-9 items-center gap-2 text-sm">
         <input type="checkbox" name="recorrente" checked={recorrente} onChange={(e) => setRecorrente(e.target.checked)} className="h-5 w-5 accent-emerald-600" />
         Recorrente (mensal)
       </label>
@@ -112,7 +112,7 @@ export function TransacaoForm({
         </div>
       )}
 
-      <label className="flex min-h-11 items-center gap-2 text-sm">
+      <label className="flex min-h-9 items-center gap-2 text-sm">
         <input type="checkbox" name="contracheque" defaultChecked={transacao?.contracheque ?? false} className="h-5 w-5 accent-emerald-600" />
         📋 Vem no contracheque
       </label>

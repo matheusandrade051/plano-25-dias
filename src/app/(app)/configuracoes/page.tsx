@@ -10,7 +10,7 @@ export default async function ConfiguracoesPage() {
   const { user } = await getSession();
   const settings = await getSettings();
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <PageHeader title="Configurações" subtitle="Ajuste suas metas e a data de início do plano." />
       <Card>
         <SettingsForm settings={settings} today={todayISO()} />

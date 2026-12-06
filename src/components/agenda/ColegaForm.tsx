@@ -88,7 +88,7 @@ export function ColegaItem({ colega }: { colega: Colega }) {
         </div>
       </div>
       <div className="mt-2 flex gap-2">
-        <button type="button" onClick={() => setEditando(true)} className={`${btnSecondaryCls} min-h-11 flex-1 py-2`}>
+        <button type="button" onClick={() => setEditando(true)} className={`${btnSecondaryCls} min-h-9 flex-1 py-2`}>
           Editar
         </button>
         <form
@@ -99,7 +99,7 @@ export function ColegaItem({ colega }: { colega: Colega }) {
           }}
         >
           <input type="hidden" name="id" value={colega.id} />
-          <SubmitButton className={`${btnDangerCls} min-h-11 w-full py-2`} pendingText="Removendo...">
+          <SubmitButton className={`${btnDangerCls} min-h-9 w-full py-2`} pendingText="Removendo...">
             Remover
           </SubmitButton>
         </form>

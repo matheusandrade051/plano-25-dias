@@ -46,13 +46,13 @@ export type AbaLink = { href: string; label: string; ativa: boolean; contagem?: 
 /** Abas como links (a rota guarda o estado: sem JavaScript no cliente). */
 export function AbasLink({ abas, rotulo }: { abas: AbaLink[]; rotulo: string }) {
   return (
-    <nav aria-label={rotulo} className="flex gap-1 overflow-x-auto rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800/70">
+    <nav aria-label={rotulo} className="flex gap-0.5 overflow-x-auto rounded-lg bg-slate-200/70 p-0.5 dark:bg-slate-800/70">
       {abas.map((a) => (
         <Link
           key={a.href}
           href={a.href}
           aria-current={a.ativa ? "page" : undefined}
-          className={`flex min-h-10 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg px-3 text-sm font-semibold transition ${
+          className={`flex min-h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-md px-3 text-sm font-medium transition ${
             a.ativa ? "bg-white text-emerald-700 shadow-sm dark:bg-slate-900 dark:text-emerald-400" : "text-slate-600 dark:text-slate-300"
           }`}
         >
@@ -68,7 +68,7 @@ export function AbasLink({ abas, rotulo }: { abas: AbaLink[]; rotulo: string }) 
 
 export function VoltarLink({ href, children = "Voltar" }: { href: string; children?: ReactNode }) {
   return (
-    <Link href={href} className="mb-3 inline-flex min-h-11 items-center text-sm font-medium text-emerald-600 dark:text-emerald-400">
+    <Link href={href} className="mb-1 inline-flex min-h-8 items-center text-sm font-medium text-emerald-600 dark:text-emerald-400">
       ← {children}
     </Link>
   );
@@ -77,8 +77,8 @@ export function VoltarLink({ href, children = "Voltar" }: { href: string; childr
 /** Estado vazio com chamada para ação. */
 export function Vazio({ icone, children }: { icone: string; children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-      <p className="mb-1 text-3xl" aria-hidden>
+    <div className="rounded-xl border border-dashed border-slate-300 p-3 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
+      <p className="mb-1 text-2xl" aria-hidden>
         {icone}
       </p>
       {children}
@@ -87,10 +87,15 @@ export function Vazio({ icone, children }: { icone: string; children: ReactNode 
 }
 
 export const selectCls =
-  "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 lg:text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
 
+/** Botão de ícone discreto (sem borda; aparece no hover). */
 export const iconBtnCls =
-  "inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-300 bg-white text-base text-slate-700 transition active:scale-95 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800";
+  "inline-flex h-8 w-8 items-center justify-center rounded-md text-xs text-slate-500 transition hover:bg-slate-200 hover:text-slate-900 active:scale-95 disabled:pointer-events-none disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-white";
+
+/** Variante para excluir. */
+export const iconBtnDangerCls =
+  "inline-flex h-8 w-8 items-center justify-center rounded-md text-xs text-slate-500 transition hover:bg-red-100 hover:text-red-700 active:scale-95 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-red-950 dark:hover:text-red-400";
 
 export const chipCls =
-  "inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-3 text-sm has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50 has-[:checked]:text-emerald-800 dark:border-slate-700 dark:bg-slate-900 dark:has-[:checked]:bg-emerald-950 dark:has-[:checked]:text-emerald-200";
+  "inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-3 text-sm has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50 has-[:checked]:text-emerald-800 dark:border-slate-700 dark:bg-slate-900 dark:has-[:checked]:bg-emerald-950 dark:has-[:checked]:text-emerald-200";

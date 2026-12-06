@@ -61,7 +61,7 @@ export function SideNav({ favoritos }: { favoritos: Favorito[] }) {
                 <Link
                   href={item.href}
                   aria-current={ativo ? "page" : undefined}
-                  className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${
+                  className={`flex min-h-9 items-center gap-3 rounded-xl px-3 text-sm font-medium transition ${
                     ativo
                       ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"

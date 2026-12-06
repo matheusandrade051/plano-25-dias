@@ -32,7 +32,7 @@ export default async function AlimentacaoPage({ searchParams }: { searchParams: 
   const next = addDays(date, 1);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <PageHeader title="Alimentação" />
 
       <div className="flex items-center gap-2">

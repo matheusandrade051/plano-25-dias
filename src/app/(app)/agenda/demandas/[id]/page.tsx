@@ -8,14 +8,18 @@ import { agoraSP, cronograma, formataFatia } from "@/lib/agenda/horas-uteis";
 import { situacaoPrazo } from "@/lib/agenda/prazos";
 import { STATUS_ICONES, STATUS_LABELS } from "@/lib/agenda/types";
 import { idSchema } from "@/lib/agenda/validation";
-import { Card, Notice, PageHeader, ProgressBar, btnDangerCls } from "@/components/ui";
+import Link from "next/link";
+import { PageHeader, ProgressBar, btnDangerCls, btnSecondarySmCls } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { AddSubForm } from "@/components/agenda/AddSubForm";
 import { ConfirmForm } from "@/components/agenda/ConfirmForm";
 import { DemandaForm } from "@/components/agenda/DemandaForm";
 import { SubdemandaItem } from "@/components/agenda/SubdemandaItem";
 import { Badge, VoltarLink, type Tom } from "@/components/agenda/ui";
-import { excluirDemanda } from "../actions";
+import { excluirDemanda, limparSubs } from "../actions";
+
+const linkBtnCls =
+  "inline-flex h-7 items-center rounded-md px-2 text-xs text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-60 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white";
 
 export default async function DemandaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -66,49 +70,74 @@ export default async function DemandaPage({ params }: { params: Promise<{ id: st
       : null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <VoltarLink href="/agenda">Demandas</VoltarLink>
-      <PageHeader title={demanda.titulo} />
-      <div className="-mt-2 flex flex-wrap items-center gap-1.5">
+      <div className="flex items-start justify-between gap-3">
+        <PageHeader title={demanda.titulo} />
+        <Link href={`/agenda/demandas/exportar?ids=${demanda.id}`} className={`${btnSecondarySmCls} shrink-0`} title="Gerar Markdown desta demanda para mandar ao Claude">
+          📝 Gerar MD
+        </Link>
+      </div>
+      <div className="-mt-2 flex flex-wrap items-center gap-1">
         <Badge>
           {STATUS_ICONES[demanda.status]} {STATUS_LABELS[demanda.status]}
         </Badge>
         <Badge tom={sit.tom as Tom}>{sit.texto}</Badge>
+        {demanda.prazo && <Badge>prazo {fullDateBR(demanda.prazo)}</Badge>}
         <Badge>criada em {fullDateBR(dataSP(demanda.created_at))}</Badge>
       </div>
 
-      <Card title="Dados da demanda">
-        <DemandaForm demanda={demanda} colegas={colegas} setores={setores} hoje={hoje} />
-      </Card>
-
-      <Card title="Subdemandas">
-        {subs.length > 0 && (
-          <div className="mb-3">
-            <div className="mb-1 flex justify-between text-sm">
-              <span>
-                {feitas} de {subs.length} concluídas
-              </span>
+      <section className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            Subdemandas {subs.length > 0 && <span className="font-normal normal-case tracking-normal">· {feitas}/{subs.length} feitas</span>}
+          </h2>
+          {subs.length > 0 && (
+            <div className="flex items-center gap-1">
+              {feitas > 0 && (
+                <ConfirmForm action={limparSubs} mensagem={`Remover as ${feitas} subdemanda(s) concluída(s)?`} className="flex">
+                  <input type="hidden" name="demanda_id" value={demanda.id} />
+                  <input type="hidden" name="modo" value="concluidas" />
+                  <SubmitButton className={linkBtnCls} pendingText="Limpando...">
+                    🧹 Limpar concluídas
+                  </SubmitButton>
+                </ConfirmForm>
+              )}
+              <ConfirmForm action={limparSubs} mensagem={`Excluir TODAS as ${subs.length} subdemandas desta demanda? Não dá para desfazer.`} className="flex">
+                <input type="hidden" name="demanda_id" value={demanda.id} />
+                <input type="hidden" name="modo" value="todas" />
+                <SubmitButton className={`${linkBtnCls} hover:!bg-red-100 hover:!text-red-700 dark:hover:!bg-red-950 dark:hover:!text-red-400`} pendingText="Excluindo...">
+                  ✕ Excluir todas
+                </SubmitButton>
+              </ConfirmForm>
             </div>
+          )}
+        </div>
+
+        <AddSubForm demandaId={demanda.id} colegas={colegas} />
+
+        {subs.length > 0 && (
+          <div className="mt-3">
             <ProgressBar value={feitas} max={subs.length} />
           </div>
         )}
-        {resumoEstimativa && <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">⏳ {resumoEstimativa}</p>}
-        {avisoEstimativa && (
-          <div className="mb-2">
-            <Notice tone="warn">{avisoEstimativa}</Notice>
+        {(resumoEstimativa || avisoEstimativa || ritmo) && (
+          <div className="mt-2 space-y-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+            {resumoEstimativa && <p>⏳ {resumoEstimativa}</p>}
+            {avisoEstimativa && <p className="text-amber-600 dark:text-amber-400">⚠️ {avisoEstimativa}</p>}
+            {ritmo && (
+              <p>
+                📈 No ritmo atual ({ritmo.diasPorSub.toFixed(1).replace(".", ",")} dia(s) por subdemanda) a entrega fica para {fullDateBR(ritmo.previsao)}
+                {ritmo.folga !== null && (ritmo.folga >= 0 ? ` — dentro do prazo (${ritmo.folga} dia(s) de folga).` : ` — ${-ritmo.folga} dia(s) depois do prazo.`)}
+              </p>
+            )}
           </div>
         )}
-        {ritmo && (
-          <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">
-            📈 No ritmo atual ({ritmo.diasPorSub.toFixed(1).replace(".", ",")} dia(s) por subdemanda) a entrega fica para {fullDateBR(ritmo.previsao)}
-            {ritmo.folga !== null &&
-              (ritmo.folga >= 0 ? ` — dentro do prazo (${ritmo.folga} dia(s) de folga).` : ` — ⚠️ ${-ritmo.folga} dia(s) depois do prazo.`)}
-          </p>
-        )}
+
         {subs.length === 0 ? (
-          <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">Ainda não há subdemandas.</p>
+          <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">Ainda não há subdemandas. Digite acima e aperte Enter.</p>
         ) : (
-          <ul className="mb-4 space-y-2">
+          <ul className="-mx-1 mt-2 divide-y divide-slate-100 dark:divide-slate-800">
             {subs.map((s) => {
               const idxPend = pendentes.findIndex((p) => p.id === s.id);
               return (
@@ -126,17 +155,25 @@ export default async function DemandaPage({ params }: { params: Promise<{ id: st
             })}
           </ul>
         )}
-        <AddSubForm demandaId={demanda.id} colegas={colegas} />
-      </Card>
+      </section>
 
-      <Card title="Zona de risco">
-        <ConfirmForm action={excluirDemanda} mensagem="Excluir esta demanda e todas as suas subdemandas? Não dá para desfazer.">
-          <input type="hidden" name="id" value={demanda.id} />
-          <SubmitButton className={`${btnDangerCls} w-full`} pendingText="Excluindo...">
-            Excluir demanda e subdemandas
-          </SubmitButton>
-        </ConfirmForm>
-      </Card>
+      <details className="group rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          ✎ Editar dados da demanda
+          <span className="transition group-open:rotate-180" aria-hidden>
+            ▾
+          </span>
+        </summary>
+        <div className="border-t border-slate-200 p-3 dark:border-slate-800">
+          <DemandaForm demanda={demanda} colegas={colegas} setores={setores} hoje={hoje} />
+          <ConfirmForm action={excluirDemanda} mensagem="Excluir esta demanda e todas as suas subdemandas? Não dá para desfazer." className="mt-3 flex justify-end">
+            <input type="hidden" name="id" value={demanda.id} />
+            <SubmitButton className={btnDangerCls} pendingText="Excluindo...">
+              Excluir demanda
+            </SubmitButton>
+          </ConfirmForm>
+        </div>
+      </details>
     </div>
   );
 }

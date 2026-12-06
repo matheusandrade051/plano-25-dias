@@ -59,7 +59,7 @@ export function CategoriaItem({ categoria }: { categoria: CategoriaFin }) {
           }}
         >
           <input type="hidden" name="id" value={categoria.id} />
-          <SubmitButton className={`${btnDangerCls} min-h-11 px-4 py-2`} pendingText="...">
+          <SubmitButton className={`${btnDangerCls} min-h-9 px-4 py-2`} pendingText="...">
             Excluir
           </SubmitButton>
         </form>

@@ -26,7 +26,7 @@ function Caixa({ marcada, rotulo, desabilitada }: { marcada: boolean; rotulo: st
       disabled={desabilitada}
       aria-label={rotulo}
       aria-pressed={marcada}
-      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 text-lg transition active:scale-95 disabled:opacity-50 ${
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 text-lg transition active:scale-95 disabled:opacity-50 ${
         marcada ? "border-emerald-500 bg-emerald-500 text-white" : "border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900"
       }`}
     >
@@ -180,7 +180,7 @@ export function MetaCard({
   const feitas = meta.subs.filter((s) => s.concluida).length;
 
   return (
-    <li className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <li className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="flex items-start gap-3">
         <form action={alternarMeta}>
           <input type="hidden" name="id" value={meta.id} />
@@ -253,7 +253,7 @@ export function MetaCard({
         </div>
       ) : (
         <div className="mt-3 flex gap-2">
-          <button type="button" onClick={() => setEditando(true)} className={`${btnSecondaryCls} min-h-11 flex-1 py-2`}>
+          <button type="button" onClick={() => setEditando(true)} className={`${btnSecondaryCls} min-h-9 flex-1 py-2`}>
             Editar meta
           </button>
           <form
@@ -264,7 +264,7 @@ export function MetaCard({
             }}
           >
             <input type="hidden" name="id" value={meta.id} />
-            <SubmitButton className={`${btnDangerCls} min-h-11 w-full py-2`} pendingText="Excluindo...">
+            <SubmitButton className={`${btnDangerCls} min-h-9 w-full py-2`} pendingText="Excluindo...">
               Excluir
             </SubmitButton>
           </form>

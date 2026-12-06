@@ -69,7 +69,7 @@ export function DemandaForm({
 
       {status === "concluida" && (
         <div className="space-y-2 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-9 items-center gap-2 text-sm">
             <input
               type="checkbox"
               name="entrega_hoje"

@@ -22,7 +22,7 @@ export function TransacaoLinha({ t, mes }: { t: TransacaoMes; mes: string }) {
             type="submit"
             aria-pressed={t.pagoNoMes}
             aria-label={t.pagoNoMes ? "Marcar como não paga" : "Marcar como paga"}
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 text-lg active:scale-95 ${
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 text-lg active:scale-95 ${
               t.pagoNoMes ? "border-emerald-500 bg-emerald-500 text-white" : "border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900"
             }`}
           >

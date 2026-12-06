@@ -40,7 +40,7 @@ export default async function FinancasPage({ searchParams }: { searchParams: Pro
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <PageHeader
         title="Finanças pessoais"
         subtitle="Receitas, despesas e saldo por mês."
@@ -110,7 +110,7 @@ export default async function FinancasPage({ searchParams }: { searchParams: Pro
         txMes.length === 0 ? (
           <Vazio icone="💰">Nenhuma transação neste mês. Use os botões acima para adicionar.</Vazio>
         ) : (
-          <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
+          <div className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
             {receitas.length > 0 && (
               <Card title="🟢 Receitas">
                 <ul className="space-y-2">
@@ -158,7 +158,7 @@ export default async function FinancasPage({ searchParams }: { searchParams: Pro
       ) : txMes.length === 0 ? (
         <Vazio icone="📊">Sem dados neste mês para exibir.</Vazio>
       ) : (
-        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
+        <div className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
           {porCategoria.receitas.length > 0 && (
             <Card title="🟢 Receitas por categoria">
               <CategoriaChart dados={porCategoria.receitas} cor="#22c55e" rotulo="Receitas" />

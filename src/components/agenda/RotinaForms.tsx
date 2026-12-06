@@ -126,7 +126,7 @@ export function BlocoItem({ bloco, emConflito }: { bloco: BlocoRotina; emConflit
         {emConflito && <Badge tom="warn">⚠️ conflito</Badge>}
       </div>
       <div className="mt-2 flex gap-2">
-        <button type="button" onClick={() => setEditando(true)} className={`${btnSecondaryCls} min-h-11 flex-1 py-2`}>
+        <button type="button" onClick={() => setEditando(true)} className={`${btnSecondaryCls} min-h-9 flex-1 py-2`}>
           Editar
         </button>
         <form
@@ -137,7 +137,7 @@ export function BlocoItem({ bloco, emConflito }: { bloco: BlocoRotina; emConflit
           }}
         >
           <input type="hidden" name="id" value={bloco.id} />
-          <SubmitButton className={`${btnDangerCls} min-h-11 w-full py-2`} pendingText="Excluindo...">
+          <SubmitButton className={`${btnDangerCls} min-h-9 w-full py-2`} pendingText="Excluindo...">
             Excluir
           </SubmitButton>
         </form>
@@ -151,7 +151,7 @@ export function FerramentasRotina({ diaAtual }: { diaAtual: number }) {
   const [copia, copiaAction] = useActionState(copiarDia, null);
   const [desloc, deslocAction] = useActionState(deslocarHorarios, null);
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <form
         action={copiaAction}
         className="space-y-3"

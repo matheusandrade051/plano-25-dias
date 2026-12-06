@@ -44,7 +44,7 @@ export default async function MetasPage({ searchParams }: { searchParams: Promis
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <PageHeader title="Metas" subtitle="Metas e submetas com prazo e progresso." />
 
       <Card>
@@ -61,8 +61,8 @@ export default async function MetasPage({ searchParams }: { searchParams: Promis
         )}
       </Card>
 
-      <details open={metas.length === 0} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">＋ Nova meta</summary>
+      <details open={metas.length === 0} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <summary className="min-h-9 cursor-pointer py-2 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">＋ Nova meta</summary>
         <div className="mt-3">
           <NovaMetaForm />
         </div>
@@ -72,7 +72,7 @@ export default async function MetasPage({ searchParams }: { searchParams: Promis
         <Vazio icone="🎯">Nenhuma meta ainda. Adicione a primeira acima, com ou sem submetas.</Vazio>
       ) : (
         <>
-          <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:items-end lg:gap-4 lg:space-y-0">
+          <div className="space-y-3 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:items-end lg:gap-3 lg:space-y-0">
           <AbasLink
             rotulo="Filtro de status"
             abas={[
@@ -103,7 +103,7 @@ export default async function MetasPage({ searchParams }: { searchParams: Promis
           {visiveis.length === 0 ? (
             <Vazio icone="🔎">Nenhuma meta com esses filtros.</Vazio>
           ) : (
-            <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
+            <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3 lg:space-y-0">
               {visiveis.map((m) => {
                 const feita = metaFeita(m);
                 const selosSub: Record<string, SeloView> = {};

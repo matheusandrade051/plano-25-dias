@@ -13,7 +13,7 @@ export default async function CategoriasPage() {
   const despesas = cats.filter((c) => c.tipo === "despesa");
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <VoltarLink href="/agenda/financas">Finanças</VoltarLink>
       <PageHeader title="Categorias" subtitle="Organize receitas e despesas por categoria e subcategoria." />
 

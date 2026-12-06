@@ -5,7 +5,7 @@ import { btnPrimaryCls, Card } from "@/components/ui";
 export default function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <Card className="mt-10 text-center">
-      <p className="text-3xl" aria-hidden>
+      <p className="text-2xl" aria-hidden>
         😕
       </p>
       <h1 className="mt-2 text-lg font-bold">Algo deu errado</h1>

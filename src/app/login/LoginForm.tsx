@@ -23,7 +23,7 @@ function Buttons() {
 export function LoginForm() {
   const [state, action] = useActionState(signIn, null);
   return (
-    <form action={action} className="space-y-4">
+    <form action={action} className="space-y-3">
       <div>
         <Label htmlFor="email">Seu e-mail</Label>
         <input

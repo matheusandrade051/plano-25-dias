@@ -9,7 +9,7 @@ export default async function ColegasPage() {
   const colegas = await carregarColegas(supabase, user.id);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <VoltarLink href="/agenda">Demandas</VoltarLink>
       <PageHeader title="Colegas" subtitle="Os colegas aparecem como responsáveis nas demandas e subdemandas." />
       <Card title="Adicionar colega">
