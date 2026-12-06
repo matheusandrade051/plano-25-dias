@@ -81,6 +81,26 @@ export const subdemandaSchema = z.object({
 export const statusSchema = statusDemanda;
 export const idSchema = uuid;
 
+// ===== Favoritos =====
+export const favoritoSchema = z.object({
+  nome: z.string().trim().min(1, "Informe o nome do atalho.").max(60, "Nome muito longo (máx. 60)."),
+  url: z
+    .string()
+    .trim()
+    .min(1, "Informe o endereço.")
+    .max(500, "Endereço muito longo.")
+    // Aceita "github.com/x" e completa com https://.
+    .transform((v) => (/^https?:\/\//i.test(v) ? v : `https://${v}`))
+    .refine((v) => {
+      try {
+        const u = new URL(v);
+        return (u.protocol === "https:" || u.protocol === "http:") && u.hostname.includes(".");
+      } catch {
+        return false;
+      }
+    }, "Endereço inválido."),
+});
+
 // ===== Rotina =====
 const categoriaRotina = z.enum(CATEGORIAS_ROTINA as unknown as [CategoriaRotina, ...CategoriaRotina[]], { message: "Categoria inválida." });
 

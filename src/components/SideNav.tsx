@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { areaAtual } from "@/lib/area";
+import type { Favorito } from "@/lib/agenda/types";
+import { FavIcone } from "./agenda/Favoritos";
 import { itemAtivo, itensDaArea } from "./BottomNav";
 
 const AREAS = [
@@ -11,7 +13,7 @@ const AREAS = [
 ] as const;
 
 /** Menu lateral fixo do desktop (lg+): troca de área e páginas da área atual. */
-export function SideNav() {
+export function SideNav({ favoritos }: { favoritos: Favorito[] }) {
   const pathname = usePathname();
   const de = useSearchParams().get("de");
   const area = areaAtual(pathname, de);
@@ -75,6 +77,32 @@ export function SideNav() {
           })}
         </ul>
       </nav>
+
+      {favoritos.length > 0 && (
+        <nav aria-label="Favoritos" className="mt-6 min-h-0 flex-1 overflow-y-auto border-t border-slate-200 pt-4 dark:border-slate-800">
+          <Link href="/agenda/favoritos" className="mb-2 block px-3 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-emerald-600 dark:text-slate-400">
+            ⭐ Favoritos
+          </Link>
+          <ul className="space-y-0.5">
+            {favoritos.map((f) => (
+              <li key={f.id}>
+                <a
+                  href={f.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                >
+                  <FavIcone fav={f} tamanho="h-6 w-6 rounded-md text-[11px]" />
+                  <span className="truncate">{f.nome}</span>
+                  <span className="ml-auto text-xs text-slate-400" aria-hidden>
+                    ↗
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </aside>
   );
 }

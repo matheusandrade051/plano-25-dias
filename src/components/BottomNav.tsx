@@ -21,6 +21,7 @@ const ITENS_AGENDA: NavItem[] = [
   { href: "/agenda/rotina", label: "Rotina", icon: "🗓️" },
   { href: "/agenda/metas", label: "Metas", icon: "🎯" },
   { href: "/agenda/financas", label: "Finanças", icon: "💰" },
+  { href: "/agenda/favoritos", label: "Favoritos", icon: "⭐" },
   { href: "/configuracoes?de=agenda", label: "Ajustes", icon: "⚙️", ativoEm: ["/configuracoes"] },
 ];
 
@@ -56,7 +57,7 @@ export function BottomNav() {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-medium ${
+                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-medium sm:text-xs ${
                   active ? "text-emerald-600 dark:text-emerald-400" : "text-slate-500 dark:text-slate-400"
                 }`}
               >

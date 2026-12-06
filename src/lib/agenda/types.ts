@@ -14,6 +14,12 @@ export const STATUS_ICONES: Record<StatusDemanda, string> = {
   concluida: "🟢",
 };
 
+export type Favorito = {
+  id: string;
+  nome: string;
+  url: string;
+};
+
 export type Colega = {
   id: string;
   nome: string;

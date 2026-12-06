@@ -10,6 +10,7 @@ import type {
   CategoriaRotina,
   Colega,
   DemandaCompleta,
+  Favorito,
   Meta,
   StatusDemanda,
   Subdemanda,
@@ -22,6 +23,17 @@ type Linha = Record<string, unknown>;
 
 function ou<T>(valor: T | null | undefined, padrao: T): T {
   return valor ?? padrao;
+}
+
+export async function carregarFavoritos(supabase: SupabaseClient, userId: string): Promise<Favorito[]> {
+  const { data, error } = await supabase
+    .from("ag_favoritos")
+    .select("id, nome, url")
+    .eq("user_id", userId)
+    .order("posicao", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (error) throw new Error("Não foi possível carregar os favoritos. Tente de novo.");
+  return (data ?? []).map((f: Linha) => ({ id: String(f.id), nome: String(f.nome), url: String(f.url) }));
 }
 
 export async function carregarColegas(supabase: SupabaseClient, userId: string): Promise<Colega[]> {
