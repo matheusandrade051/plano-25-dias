@@ -8,9 +8,33 @@ import { STATUS_DEMANDA, STATUS_ICONES, STATUS_LABELS, type DemandaCompleta, typ
 import { Card, Label, Notice, PageHeader, btnPrimaryCls, btnPrimarySmCls, btnSecondaryCls, btnSecondarySmCls } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { DemandaCard } from "@/components/agenda/DemandaCard";
+import { ConfirmForm } from "@/components/agenda/ConfirmForm";
+import { limparDemandasConcluidas } from "./demandas/actions";
 import { AbasLink, Vazio, selectCls } from "@/components/agenda/ui";
 
 type Busca = { aba?: string; vista?: string; resp?: string; setor?: string };
+
+/** Botão discreto que exclui as demandas concluídas visíveis (com confirmação). */
+function LimparConcluidas({ ids }: { ids: string[] }) {
+  return (
+    <ConfirmForm
+      action={limparDemandasConcluidas}
+      mensagem={`Excluir ${ids.length === 1 ? "a demanda concluída" : `as ${ids.length} demandas concluídas`} desta coluna, com as subdemandas? Não dá para desfazer.`}
+      className="ml-auto flex"
+    >
+      {ids.map((id) => (
+        <input key={id} type="hidden" name="ids" value={id} />
+      ))}
+      <SubmitButton
+        pendingText="Limpando..."
+        title="Excluir as demandas concluídas desta coluna"
+        className="inline-flex h-7 items-center rounded-md px-2 text-xs font-normal text-slate-500 transition hover:bg-red-100 hover:text-red-700 disabled:opacity-60 dark:text-slate-400 dark:hover:bg-red-950 dark:hover:text-red-400"
+      >
+        🧹 Limpar concluídas
+      </SubmitButton>
+    </ConfirmForm>
+  );
+}
 
 function montarHref(base: Busca, mudar: Partial<Busca>): string {
   const q = new URLSearchParams();
@@ -159,11 +183,12 @@ export default async function DemandasPage({ searchParams }: { searchParams: Pro
         <div className="hidden gap-3 lg:grid lg:grid-cols-3" aria-label="Quadro de demandas">
           {colunas.map((col) => (
             <section key={col.status} className="flex min-h-[200px] flex-col rounded-xl bg-slate-100/80 p-3 dark:bg-slate-900/50">
-              <h2 className="mb-3 flex items-center justify-between px-1 text-sm font-semibold">
+              <h2 className="mb-3 flex items-center gap-2 px-1 text-sm font-semibold">
                 <span>
                   {STATUS_ICONES[col.status]} {STATUS_LABELS[col.status]}
                 </span>
-                <span className="rounded-full bg-slate-300/70 px-2 text-xs dark:bg-slate-700">{col.itens.length}</span>
+                {col.status === "concluida" && col.itens.length > 0 && <LimparConcluidas ids={col.itens.map((d) => d.id)} />}
+                <span className={`${col.status === "concluida" && col.itens.length > 0 ? "" : "ml-auto "}rounded-full bg-slate-300/70 px-2 text-xs dark:bg-slate-700`}>{col.itens.length}</span>
               </h2>
               {col.itens.length === 0 ? (
                 <p className="rounded-xl border border-dashed border-slate-300 p-3 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">Nada aqui.</p>
@@ -180,6 +205,11 @@ export default async function DemandasPage({ searchParams }: { searchParams: Pro
       )}
 
       <div className={vista === "quadro" ? "lg:hidden" : undefined}>
+      {vista === "quadro" && aba === "concluida" && lista.length > 0 && (
+        <div className="mb-2 flex justify-end">
+          <LimparConcluidas ids={lista.map((d) => d.id)} />
+        </div>
+      )}
       {lista.length === 0 ? (
         <Vazio icone="📋">
           {todas.length === 0 ? (
