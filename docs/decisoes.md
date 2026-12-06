@@ -27,3 +27,5 @@ Formato: data, decisão, motivo, quem.
 - Decidir sobre PIN extra para Finanças.
 - Decidir se quer de volta "Limpar todas as despesas" (com confirmação forte e cópia de segurança).
 - Reuniões/pautas: seguem de fora (removidas de propósito no app antigo).
+| 2026-12-06 | Treinos: catálogo no código (slug), só treinos/cargas no banco; fotos do free-exercise-db (Unlicense) copiadas para public/ e animadas por CSS (2 quadros) | Sem custo, sem licença restritiva, funciona offline; vídeos como busca no YouTube (links fixos quebram) | Claude |
+| 2026-12-06 | Evolução de carga por dupla progressão (topo da faixa → +2,5 kg superior / +5 kg inferior) e 1RM por Epley | Regra simples, conhecida e testável | Claude |

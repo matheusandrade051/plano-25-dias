@@ -4,13 +4,22 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { areaAtual } from "@/lib/area";
 
-export type NavItem = { href: string; label: string; icon: string; /** Prefixos de rota que deixam o item ativo. */ ativoEm?: string[] };
+export type NavItem = {
+  href: string;
+  label: string;
+  icon: string;
+  /** Prefixos de rota que deixam o item ativo. */
+  ativoEm?: string[];
+  /** Só no menu lateral do desktop (no celular a troca é pelo alternador do topo). */
+  soDesktop?: boolean;
+};
 
-// Área "Plano 25 dias" (inalterada).
-const ITENS_PLANO: NavItem[] = [
+// Área "Minha Saúde".
+const ITENS_SAUDE: NavItem[] = [
   { href: "/", label: "Hoje", icon: "🏠" },
   { href: "/peso", label: "Peso", icon: "⚖️" },
   { href: "/alimentacao", label: "Comida", icon: "🍽️" },
+  { href: "/treinos", label: "Treinos", icon: "🏋️" },
   { href: "/historico", label: "Histórico", icon: "📅" },
   { href: "/configuracoes", label: "Ajustes", icon: "⚙️" },
 ];
@@ -21,12 +30,13 @@ const ITENS_AGENDA: NavItem[] = [
   { href: "/agenda/rotina", label: "Rotina", icon: "🗓️" },
   { href: "/agenda/metas", label: "Metas", icon: "🎯" },
   { href: "/agenda/financas", label: "Finanças", icon: "💰" },
+  { href: "/", label: "Minha Saúde", icon: "💪", soDesktop: true },
   { href: "/agenda/favoritos", label: "Favoritos", icon: "⭐" },
   { href: "/configuracoes?de=agenda", label: "Ajustes", icon: "⚙️", ativoEm: ["/configuracoes"] },
 ];
 
 export function itensDaArea(pathname: string, de: string | null): NavItem[] {
-  return areaAtual(pathname, de) === "agenda" ? ITENS_AGENDA : ITENS_PLANO;
+  return areaAtual(pathname, de) === "agenda" ? ITENS_AGENDA : ITENS_SAUDE;
 }
 
 export function itemAtivo(item: NavItem, pathname: string): boolean {
@@ -42,7 +52,7 @@ export function itemAtivo(item: NavItem, pathname: string): boolean {
 /** Barra inferior (celular e tablet). No desktop quem navega é a SideNav. */
 export function BottomNav() {
   const pathname = usePathname();
-  const itens = itensDaArea(pathname, useSearchParams().get("de"));
+  const itens = itensDaArea(pathname, useSearchParams().get("de")).filter((i) => !i.soDesktop);
   return (
     <nav
       aria-label="Navegação principal"

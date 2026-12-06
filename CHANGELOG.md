@@ -2,6 +2,16 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Datas no formato AAAA-MM-DD.
 
+## [3.0.0] - 2026-12-06
+
+### Alterado
+- O app passa a se chamar **Agenda Tiox**. A área "Plano 25 dias" agora é **Minha Saúde** (no menu do desktop, logo abaixo de Finanças; no celular, no alternador do topo).
+
+### Adicionado
+- **Treinos** em Minha Saúde (`/treinos`): treinos recomendados para o perfil (homem, 28 anos, 1,84 m, 98 kg) — ABC, Full body, Superior/Inferior e Cardio de baixo impacto; catálogo com 77 exercícios (animação de execução, passo a passo, vídeos no YouTube em português e inglês, adicionar ao treino); montagem e ajuste dos próprios treinos (séries, reps, descanso, carga, ordem); **evolução de carga** com registro por dia, gráfico (carga e 1RM estimado), histórico e sugestão automática de progressão (dupla progressão).
+- Migration `0010_saude_treinos` (`sd_treinos`, `sd_treino_itens`, `sd_cargas`, RLS só do dono).
+- Fotos dos exercícios: free-exercise-db (Unlicense / domínio público), em `public/exercicios/`.
+
 ## [2.3.0] - 2026-12-06
 
 ### Removido

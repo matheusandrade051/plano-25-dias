@@ -22,3 +22,30 @@ textarea,
 button {
   font-size: 16px; /* evita zoom automático no iPhone */
 }
+
+/* Treinos: animação de execução (alterna a foto da posição inicial e final). */
+@keyframes ex-alterna {
+  0%,
+  38% {
+    opacity: 0;
+  }
+  50%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.ex-frame-2 {
+  animation: ex-alterna 2.4s ease-in-out infinite;
+}
+.ex-anim:hover .ex-frame-2 {
+  animation-duration: 1.4s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-frame-2 {
+    animation: none;
+    opacity: 0;
+  }
+}

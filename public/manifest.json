@@ -1,7 +1,7 @@
 {
-  "name": "Agenda e Plano 25 Dias",
-  "short_name": "Agenda",
-  "description": "Demandas, rotina, metas, finanças e o plano de emagrecimento de 25 dias.",
+  "name": "Agenda Tiox",
+  "short_name": "Agenda Tiox",
+  "description": "Demandas, rotina, metas, finanças e Minha Saúde (peso, comida e treinos).",
   "lang": "pt-BR",
   "start_url": "/agenda",
   "scope": "/",

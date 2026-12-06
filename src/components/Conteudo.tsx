@@ -3,11 +3,11 @@
 import { usePathname } from "next/navigation";
 
 /** Telas de painel da Agenda que aproveitam a largura do desktop. */
-const LARGAS = ["/agenda", "/agenda/rotina", "/agenda/metas", "/agenda/financas", "/agenda/favoritos"];
+const LARGAS = ["/agenda", "/agenda/rotina", "/agenda/metas", "/agenda/financas", "/agenda/favoritos", "/treinos", "/treinos/catalogo", "/treinos/modelos", "/treinos/evolucao"];
 
 /**
  * Largura do conteúdo: no celular, coluna estreita (max-w-md);
- * no desktop, painéis da Agenda largos e formulários/Plano 25 dias numa coluna média.
+ * no desktop, painéis da Agenda largos e formulários/Minha Saúde numa coluna média.
  */
 export function Conteudo({ children }: { children: React.ReactNode }) {
   const larga = LARGAS.includes(usePathname());

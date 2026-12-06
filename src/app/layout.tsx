@@ -2,13 +2,13 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Agenda e Plano 25 Dias",
-  description: "Demandas, rotina, metas, finanças e o plano de emagrecimento de 25 dias.",
+  title: "Agenda Tiox",
+  description: "Demandas, rotina, metas, finanças e Minha Saúde (peso, comida e treinos).",
   manifest: "/manifest.json",
-  applicationName: "Agenda e Plano 25 Dias",
+  applicationName: "Agenda Tiox",
   appleWebApp: {
     capable: true,
-    title: "Agenda",
+    title: "Agenda Tiox",
     statusBarStyle: "default",
   },
   icons: {

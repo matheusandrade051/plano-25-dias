@@ -9,7 +9,7 @@ import { itemAtivo, itensDaArea } from "./BottomNav";
 
 const AREAS = [
   { area: "agenda", href: "/agenda", label: "Agenda", icon: "📋" },
-  { area: "plano", href: "/", label: "Plano 25 dias", icon: "🥗" },
+  { area: "saude", href: "/", label: "Minha Saúde", icon: "💪" },
 ] as const;
 
 /** Menu lateral fixo do desktop (lg+): troca de área e páginas da área atual. */
@@ -26,8 +26,8 @@ export function SideNav({ favoritos }: { favoritos: Favorito[] }) {
           ✓
         </span>
         <span className="leading-tight">
-          <span className="block font-bold">Agenda</span>
-          <span className="block text-xs text-slate-500 dark:text-slate-400">e Plano 25 Dias</span>
+          <span className="block font-bold">Agenda Tiox</span>
+          <span className="block text-xs text-slate-500 dark:text-slate-400">Agenda e Minha Saúde</span>
         </span>
       </Link>
 

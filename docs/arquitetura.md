@@ -27,7 +27,12 @@ Fluxo de uma gravação: formulário → Server Action → `requireUser()` → v
 
 | Rota | Conteúdo |
 |---|---|
-| `/`, `/peso`, `/alimentacao`, `/historico` | Área **Plano 25 dias** (inalterada) |
+| `/`, `/peso`, `/alimentacao`, `/historico` | Área **Minha Saúde** (antigo Plano 25 dias) |
+| `/treinos` | Meus treinos (`?treino=id`): exercícios com animação, carga atual, sugestão de progressão, registrar carga |
+| `/treinos/modelos` | Treinos recomendados para o perfil (ABC, Full body, Superior/Inferior, Cardio); “Usar” copia para os treinos |
+| `/treinos/catalogo` | Catálogo (`?grupo=`, `?q=`) com animação, dicas, vídeos e “Adicionar ao treino” |
+| `/treinos/exercicio/[slug]` | Execução (animação grande, passo a passo, vídeos), gráfico de evolução e histórico de cargas |
+| `/treinos/evolucao` | Resumo de evolução por exercício |
 | `/configuracoes` | Ajustes compartilhados (metas do plano, senha, sair). `?de=agenda` mantém a barra da Agenda |
 | `/agenda` | Demandas (quadro/lista); `?aba=`, `?vista=lista`, `?resp=`, `?setor=` |
 | `/agenda/demandas/nova`, `/agenda/demandas/[id]` | Criar e editar demanda, subdemandas |
@@ -40,7 +45,7 @@ Fluxo de uma gravação: formulário → Server Action → `requireUser()` → v
 
 O estado de filtros/abas fica na URL (links), então cada tela é leve e funciona como Server Component.
 
-## Banco (migrations 0004 a 0008)
+## Banco (migrations 0004 a 0010)
 
 ```
 ag_colegas ──┐
@@ -52,6 +57,9 @@ ag_rotina_blocos   (dia 0-6, inicio/fim, categoria)
 ag_metas ──< ag_submetas
 
 ag_fin_listas ──< ag_fin_itens  (estilo To Do: receita da lista, despesas com pago/importante)
+
+sd_treinos ──< sd_treino_itens  (exercicio = slug do catálogo em src/lib/saude/exercicios.ts)
+sd_cargas  (exercicio, data, carga_kg, reps, series: histórico para a evolução de carga)
 ```
 
 Convenções: `user_id uuid default auth.uid()` + RLS owner-only (select/insert/update/delete); `origem_id` (id no app antigo) com

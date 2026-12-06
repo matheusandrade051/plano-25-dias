@@ -6,8 +6,8 @@ import { areaAtual } from "@/lib/area";
 import { BotaoAtualizar } from "./Atualizar";
 
 const AREAS = [
-  { area: "plano", href: "/", label: "Plano 25 dias", icon: "🥗" },
   { area: "agenda", href: "/agenda", label: "Agenda", icon: "📋" },
+  { area: "saude", href: "/", label: "Minha Saúde", icon: "💪" },
 ] as const;
 
 /** Alternador no topo entre as duas áreas do app (celular), com o botão de atualizar ao lado. */

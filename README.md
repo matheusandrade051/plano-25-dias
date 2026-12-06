@@ -1,9 +1,9 @@
-# Agenda e Plano 25 Dias
+# Agenda Tiox
 
 App web pessoal (PWA, mobile-first) com **duas áreas** no mesmo login:
 
-- **Plano 25 dias** — acompanhamento de um plano de emagrecimento de 25 dias.
-- **Agenda** — Demandas (Kanban/lista com responsáveis e subdemandas), Rotina da semana, Metas (com submetas) e Finanças pessoais.
+- **Minha Saúde** — peso, comida, histórico e **Treinos** de academia (treinos recomendados para o perfil, catálogo de 77 exercícios com animação, dicas e vídeos, montagem dos próprios treinos e evolução de carga com gráfico).
+- **Agenda** — Demandas (Kanban/lista com responsáveis e subdemandas), Rotina da semana, Metas (com submetas) e Finanças pessoais (listas no estilo To Do).
   É a migração do antigo app de mesa "Agenda Matheus" (Python/Streamlit) para o celular.
 
 Tudo em português do Brasil, usando apenas planos gratuitos: **Vercel (Hobby)** e **Supabase (Free)**.
@@ -48,7 +48,7 @@ Copy-Item .env.example .env.local
 ```
 
 Preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` no `.env.local` (Supabase → Project Settings → API) e rode as migrations
-`supabase/migrations/0001` a `0008` no SQL Editor (ordem e detalhes no PUBLICAR.md). Depois:
+`supabase/migrations/0001` a `0010` no SQL Editor (ordem e detalhes no PUBLICAR.md). Depois:
 
 ```powershell
 npm run dev
@@ -90,7 +90,7 @@ Passo a passo em [PUBLICAR.md, seção 4](PUBLICAR.md).
 ## Estrutura
 
 ```
-supabase/migrations/      SQL do banco (0001 a 0009; 0002 a 0009 são idempotentes)
+supabase/migrations/      SQL do banco (0001 a 0010; 0002 a 0010 são idempotentes)
 public/                   manifest.json e ícones (PWA)
 scripts/                  importar-agenda.ts (CLI) e agenda/transformar.ts (regras de conversão, testadas)
 testes/                   testes (node:test via tsx): npm test
