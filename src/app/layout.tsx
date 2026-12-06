@@ -2,13 +2,13 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Plano 25 Dias",
-  description: "Acompanhe seu plano de emagrecimento de 25 dias.",
+  title: "Agenda e Plano 25 Dias",
+  description: "Demandas, rotina, metas, finanças e o plano de emagrecimento de 25 dias.",
   manifest: "/manifest.json",
-  applicationName: "Plano 25 Dias",
+  applicationName: "Agenda e Plano 25 Dias",
   appleWebApp: {
     capable: true,
-    title: "Plano 25 Dias",
+    title: "Agenda",
     statusBarStyle: "default",
   },
   icons: {

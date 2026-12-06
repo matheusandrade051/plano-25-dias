@@ -1,9 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { areaAtual } from "@/lib/area";
 
-const ITEMS = [
+type Item = { href: string; label: string; icon: string; /** Prefixos de rota que deixam o item ativo. */ ativoEm?: string[] };
+
+// Área "Plano 25 dias" (inalterada).
+const ITENS_PLANO: Item[] = [
   { href: "/", label: "Hoje", icon: "🏠" },
   { href: "/peso", label: "Peso", icon: "⚖️" },
   { href: "/alimentacao", label: "Comida", icon: "🍽️" },
@@ -11,8 +15,29 @@ const ITEMS = [
   { href: "/configuracoes", label: "Ajustes", icon: "⚙️" },
 ];
 
+// Área "Agenda".
+const ITENS_AGENDA: Item[] = [
+  { href: "/agenda", label: "Demandas", icon: "📋", ativoEm: ["/agenda/demandas", "/agenda/colegas"] },
+  { href: "/agenda/rotina", label: "Rotina", icon: "🗓️" },
+  { href: "/agenda/metas", label: "Metas", icon: "🎯" },
+  { href: "/agenda/financas", label: "Finanças", icon: "💰" },
+  { href: "/configuracoes?de=agenda", label: "Ajustes", icon: "⚙️", ativoEm: ["/configuracoes"] },
+];
+
+function itemAtivo(item: Item, pathname: string): boolean {
+  const base = item.href.split("?")[0];
+  if (base === "/" || base === "/agenda") {
+    if (pathname === base) return true;
+  } else if (pathname.startsWith(base)) {
+    return true;
+  }
+  return (item.ativoEm ?? []).some((p) => pathname.startsWith(p));
+}
+
 export function BottomNav() {
   const pathname = usePathname();
+  const de = useSearchParams().get("de");
+  const itens = areaAtual(pathname, de) === "agenda" ? ITENS_AGENDA : ITENS_PLANO;
   return (
     <nav
       aria-label="Navegação principal"
@@ -20,8 +45,8 @@ export function BottomNav() {
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <ul className="mx-auto flex max-w-md">
-        {ITEMS.map((item) => {
-          const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+        {itens.map((item) => {
+          const active = itemAtivo(item, pathname);
           return (
             <li key={item.href} className="flex-1">
               <Link

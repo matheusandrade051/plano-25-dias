@@ -1,9 +1,9 @@
 {
-  "name": "Plano 25 Dias",
-  "short_name": "25 Dias",
-  "description": "Acompanhe seu plano de emagrecimento de 25 dias.",
+  "name": "Agenda e Plano 25 Dias",
+  "short_name": "Agenda",
+  "description": "Demandas, rotina, metas, finanças e o plano de emagrecimento de 25 dias.",
   "lang": "pt-BR",
-  "start_url": "/",
+  "start_url": "/agenda",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
