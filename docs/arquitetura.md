@@ -34,7 +34,10 @@ Fluxo de uma gravação: formulário → Server Action → `requireUser()` → v
 | `/agenda/colegas` | Colegas (responsáveis) |
 | `/agenda/rotina` | Rotina; `?dia=0..6` (0 = segunda) |
 | `/agenda/metas` | Metas e submetas; `?mostrar=`, `?cat=` |
-| `/agenda/financas`, `/nova`, `/[id]`, `/categorias` | Finanças; `?mes=AAAA-MM`, `?aba=categorias` |
+| `/agenda/financas` | Finanças estilo To Do: listas (receitas) e despesas; `?lista=<id>` |
+| `/agenda/financas/mensal`, `/nova`, `/[id]`, `/categorias` | Visão mensal antiga (recorrentes, gráficos); `?mes=AAAA-MM`, `?aba=categorias` |
+| `/agenda/favoritos` | Atalhos para sites e apps |
+| `/agenda/demandas/exportar` | Gerar Markdown das demandas; `?ids=<id>,<id>` |
 
 O estado de filtros/abas fica na URL (links), então cada tela é leve e funciona como Server Component.
 
