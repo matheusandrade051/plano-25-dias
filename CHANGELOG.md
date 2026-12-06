@@ -2,6 +2,13 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Datas no formato AAAA-MM-DD.
 
+## [2.1.0] - 2026-12-06
+
+### Adicionado
+- Layout de **desktop** (telas a partir de 1024 px): menu lateral fixo, Kanban de Demandas em 3 colunas, semana da Rotina em 7 colunas, KPIs em linha e cards em duas colunas em Metas e Finanças. No celular nada muda.
+- Aba **Favoritos** (`/agenda/favoritos`): atalhos para sites e apps, com adicionar, editar, remover e reordenar; no desktop aparecem também no menu lateral. Migration `0007_agenda_favoritos` (tabela `ag_favoritos`, RLS só do dono, só aceita http/https).
+- No celular: botão **atualizar** ao lado do alternador do topo e gesto de **puxar para baixo** para atualizar (o app instalado não tem o recarregar do navegador).
+
 ## [2.0.0] - 2026-12-06 (branch `unificar-agenda`)
 
 Unificação do app de mesa "Agenda Matheus" (Python/Streamlit) com o "Plano 25 Dias": agora é um único PWA.

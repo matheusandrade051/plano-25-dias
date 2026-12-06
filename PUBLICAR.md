@@ -46,8 +46,9 @@ No **SQL Editor → New query**, cole o conteúdo de cada arquivo de `supabase/m
 4. `0004_agenda_demandas.sql` — colegas, setores, demandas, subdemandas e responsáveis.
 5. `0005_agenda_rotina_metas.sql` — rotina da semana, metas e submetas.
 6. `0006_agenda_financas.sql` — categorias, transações e pagamentos.
+7. `0007_agenda_favoritos.sql` — atalhos da aba Favoritos.
 
-Os arquivos 0002 a 0006 são idempotentes (rodar de novo não dá erro nem apaga dados).
+Os arquivos 0002 a 0007 são idempotentes (rodar de novo não dá erro nem apaga dados).
 
 Conferência: **Table Editor** deve listar `ag_colegas`, `ag_setores`, `ag_demandas`, `ag_subdemandas`, `ag_demanda_responsaveis`,
 `ag_rotina_blocos`, `ag_metas`, `ag_submetas`, `ag_fin_categorias`, `ag_fin_transacoes` e `ag_fin_pagamentos`, todas com o selo **RLS enabled**.
@@ -160,7 +161,7 @@ O app abre direto na **Agenda**; o alternador no topo troca para o **Plano 25 di
 ## 6. Conferência final
 
 - [ ] `npm run typecheck`, `npm run lint`, `npm test` e `npm run build` sem erro.
-- [ ] Migrations 0001 a 0006 aplicadas; tabelas `ag_*` com RLS ativa.
+- [ ] Migrations 0001 a 0007 aplicadas; tabelas `ag_*` com RLS ativa.
 - [ ] `.env.local` **não** está no Git (`git ls-files | Select-String ".env"` mostra só `.env.example`).
 - [ ] Variáveis cadastradas na Vercel; **Site URL** e **Redirect URLs** do Supabase com o endereço da Vercel.
 - [ ] Login funciona; telas Demandas, Rotina, Metas e Finanças abrem; criar e excluir um registro de teste funciona.
