@@ -1,6 +1,6 @@
 import { getSession } from "@/lib/auth";
 import { carregarFavoritos } from "@/lib/agenda/data";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, PageHeader, btnPrimaryCls } from "@/components/ui";
 import { FavIcone, FavoritoItem, NovoFavoritoForm, dominio } from "@/components/agenda/Favoritos";
 import { Vazio } from "@/components/agenda/ui";
 
@@ -11,6 +11,10 @@ export default async function FavoritosPage() {
   return (
     <div className="space-y-4">
       <PageHeader title="Favoritos" subtitle="Atalhos para os sites e apps que você usa sempre. Abrem em outra aba." />
+
+      <a href="#novo" className={btnPrimaryCls}>
+        ＋ Adicionar favorito
+      </a>
 
       {favoritos.length === 0 ? (
         <Vazio icone="⭐">Nenhum favorito ainda. Adicione o primeiro abaixo.</Vazio>
@@ -34,9 +38,11 @@ export default async function FavoritosPage() {
       )}
 
       <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start lg:gap-4 lg:space-y-0">
-        <Card title="Adicionar favorito">
-          <NovoFavoritoForm />
-        </Card>
+        <div id="novo" className="scroll-mt-6">
+          <Card title="Adicionar favorito">
+            <NovoFavoritoForm />
+          </Card>
+        </div>
         {favoritos.length > 0 && (
           <Card title={`Organizar (${favoritos.length})`}>
             <ul className="space-y-2">

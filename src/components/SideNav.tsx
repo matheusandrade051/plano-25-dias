@@ -78,7 +78,6 @@ export function SideNav({ favoritos }: { favoritos: Favorito[] }) {
         </ul>
       </nav>
 
-      {favoritos.length > 0 && (
         <nav aria-label="Favoritos" className="mt-6 min-h-0 flex-1 overflow-y-auto border-t border-slate-200 pt-4 dark:border-slate-800">
           <Link href="/agenda/favoritos" className="mb-2 block px-3 text-xs font-semibold uppercase tracking-wide text-slate-500 hover:text-emerald-600 dark:text-slate-400">
             ⭐ Favoritos
@@ -100,9 +99,19 @@ export function SideNav({ favoritos }: { favoritos: Favorito[] }) {
                 </a>
               </li>
             ))}
+            <li>
+              <Link
+                href="/agenda/favoritos#novo"
+                className="flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/60"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-md border border-dashed border-emerald-500 text-base leading-none" aria-hidden>
+                  ＋
+                </span>
+                Adicionar favorito
+              </Link>
+            </li>
           </ul>
         </nav>
-      )}
     </aside>
   );
 }
