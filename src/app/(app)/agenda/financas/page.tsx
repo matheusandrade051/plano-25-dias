@@ -3,7 +3,7 @@ import { getSession } from "@/lib/auth";
 import { todayISO } from "@/lib/dates";
 import { carregarTransacoesDoMes } from "@/lib/agenda/data";
 import { agregarPorCategoria, calcularKpis, fmtBRL, isMesISO, mesAnterior, mesLabel, mesSeguinte, transacoesDoMes, vinculosPorReceita } from "@/lib/agenda/financas";
-import { Card, PageHeader, btnPrimaryCls, btnSecondaryCls } from "@/components/ui";
+import { Card, PageHeader, btnPrimaryCls, btnPrimarySmCls, btnSecondaryCls, btnSecondarySmCls } from "@/components/ui";
 import { CategoriaChart } from "@/components/agenda/CategoriaChart";
 import { TransacaoLinha } from "@/components/agenda/TransacaoLinha";
 import { AbasLink, Vazio } from "@/components/agenda/ui";
@@ -41,9 +41,25 @@ export default async function FinancasPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Finanças pessoais" subtitle="Receitas, despesas e saldo por mês." />
+      <PageHeader
+        title="Finanças pessoais"
+        subtitle="Receitas, despesas e saldo por mês."
+        actions={
+          <>
+            <Link href="/agenda/financas/categorias" className={btnSecondarySmCls}>
+              ⚙ Categorias
+            </Link>
+            <Link href={`/agenda/financas/nova?tipo=receita&mes=${mes}`} className={btnPrimarySmCls}>
+              ＋ Receita
+            </Link>
+            <Link href={`/agenda/financas/nova?tipo=despesa&mes=${mes}`} className={btnPrimarySmCls}>
+              ＋ Despesa
+            </Link>
+          </>
+        }
+      />
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 lg:mx-auto lg:max-w-md">
         <Link href={href(mesAnterior(mes))} className={`${btnSecondaryCls} w-14`} aria-label="Mês anterior">
           ←
         </Link>
@@ -61,16 +77,16 @@ export default async function FinancasPage({ searchParams }: { searchParams: Pro
       </div>
 
       <Card>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-5 lg:gap-3">
           {kpi("🟢 Receitas", kpis.receitas)}
           {kpi("🔴 Despesas pagas", kpis.despesasPagas)}
           {kpi("💰 Saldo real", kpis.saldoReal, true)}
           {kpi("⏳ Despesas projetadas", kpis.despesasProjetadas)}
+          <div className="col-span-2 lg:col-span-1">{kpi("📊 Saldo projetado", kpis.saldoProjetado, true)}</div>
         </div>
-        <div className="mt-2">{kpi("📊 Saldo projetado", kpis.saldoProjetado, true)}</div>
       </Card>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 lg:hidden">
         <Link href={`/agenda/financas/nova?tipo=receita&mes=${mes}`} className={btnPrimaryCls}>
           ＋ Receita
         </Link>
@@ -78,7 +94,7 @@ export default async function FinancasPage({ searchParams }: { searchParams: Pro
           ＋ Despesa
         </Link>
       </div>
-      <Link href="/agenda/financas/categorias" className={`${btnSecondaryCls} w-full`}>
+      <Link href="/agenda/financas/categorias" className={`${btnSecondaryCls} w-full lg:hidden`}>
         ⚙ Categorias e subcategorias
       </Link>
 
@@ -94,7 +110,7 @@ export default async function FinancasPage({ searchParams }: { searchParams: Pro
         txMes.length === 0 ? (
           <Vazio icone="💰">Nenhuma transação neste mês. Use os botões acima para adicionar.</Vazio>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
             {receitas.length > 0 && (
               <Card title="🟢 Receitas">
                 <ul className="space-y-2">
@@ -142,7 +158,7 @@ export default async function FinancasPage({ searchParams }: { searchParams: Pro
       ) : txMes.length === 0 ? (
         <Vazio icone="📊">Sem dados neste mês para exibir.</Vazio>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
           {porCategoria.receitas.length > 0 && (
             <Card title="🟢 Receitas por categoria">
               <CategoriaChart dados={porCategoria.receitas} cor="#22c55e" rotulo="Receitas" />
@@ -153,7 +169,7 @@ export default async function FinancasPage({ searchParams }: { searchParams: Pro
               <CategoriaChart dados={porCategoria.despesas} cor="#ef4444" rotulo="Despesas" />
             </Card>
           )}
-          <Card title="📋 Resumo por categoria">
+          <Card title="📋 Resumo por categoria" className="lg:col-span-2">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>

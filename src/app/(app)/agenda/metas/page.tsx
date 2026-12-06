@@ -48,7 +48,7 @@ export default async function MetasPage({ searchParams }: { searchParams: Promis
       <PageHeader title="Metas" subtitle="Metas e submetas com prazo e progresso." />
 
       <Card>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
           {kpi("Metas", String(resumo.total))}
           {kpi("Concluídas", `${resumo.feitas}/${resumo.total}`)}
           {kpi("Progresso médio", `${Math.round(resumo.progressoMedio * 100)}%`)}
@@ -72,6 +72,7 @@ export default async function MetasPage({ searchParams }: { searchParams: Promis
         <Vazio icone="🎯">Nenhuma meta ainda. Adicione a primeira acima, com ou sem submetas.</Vazio>
       ) : (
         <>
+          <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] lg:items-end lg:gap-4 lg:space-y-0">
           <AbasLink
             rotulo="Filtro de status"
             abas={[
@@ -97,11 +98,12 @@ export default async function MetasPage({ searchParams }: { searchParams: Promis
               Filtrar
             </SubmitButton>
           </form>
+          </div>
 
           {visiveis.length === 0 ? (
             <Vazio icone="🔎">Nenhuma meta com esses filtros.</Vazio>
           ) : (
-            <ul className="space-y-3">
+            <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
               {visiveis.map((m) => {
                 const feita = metaFeita(m);
                 const selosSub: Record<string, SeloView> = {};

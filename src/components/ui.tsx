@@ -23,14 +23,24 @@ export function Card({ title, children, className = "" }: { title?: string; chil
   );
 }
 
-export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
+/** Cabeçalho da página. `actions` só aparece no desktop (lg+), à direita do título. */
+export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <header className="mb-4">
-      <h1 className="text-2xl font-bold">{title}</h1>
-      {subtitle && <p className="text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>}
+    <header className="mb-4 lg:mb-6 lg:flex lg:items-end lg:justify-between lg:gap-6">
+      <div>
+        <h1 className="text-2xl font-bold lg:text-3xl">{title}</h1>
+        {subtitle && <p className="text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>}
+      </div>
+      {actions && <div className="hidden shrink-0 gap-2 lg:flex">{actions}</div>}
     </header>
   );
 }
+
+/** Botões compactos para o cabeçalho do desktop. */
+export const btnPrimarySmCls =
+  "inline-flex min-h-10 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-700";
+export const btnSecondarySmCls =
+  "inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800";
 
 export function ProgressBar({
   value,

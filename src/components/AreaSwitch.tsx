@@ -14,7 +14,7 @@ export function AreaSwitch() {
   const pathname = usePathname();
   const atual = areaAtual(pathname, useSearchParams().get("de"));
   return (
-    <nav aria-label="Áreas do app" className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800/70">
+    <nav aria-label="Áreas do app" className="mb-4 grid grid-cols-2 lg:hidden gap-1 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800/70">
       {AREAS.map((a) => {
         const ativo = a.area === atual;
         return (

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { areaAtual } from "@/lib/area";
 
-type Item = { href: string; label: string; icon: string; /** Prefixos de rota que deixam o item ativo. */ ativoEm?: string[] };
+export type NavItem = { href: string; label: string; icon: string; /** Prefixos de rota que deixam o item ativo. */ ativoEm?: string[] };
 
 // Área "Plano 25 dias" (inalterada).
-const ITENS_PLANO: Item[] = [
+const ITENS_PLANO: NavItem[] = [
   { href: "/", label: "Hoje", icon: "🏠" },
   { href: "/peso", label: "Peso", icon: "⚖️" },
   { href: "/alimentacao", label: "Comida", icon: "🍽️" },
@@ -16,7 +16,7 @@ const ITENS_PLANO: Item[] = [
 ];
 
 // Área "Agenda".
-const ITENS_AGENDA: Item[] = [
+const ITENS_AGENDA: NavItem[] = [
   { href: "/agenda", label: "Demandas", icon: "📋", ativoEm: ["/agenda/demandas", "/agenda/colegas"] },
   { href: "/agenda/rotina", label: "Rotina", icon: "🗓️" },
   { href: "/agenda/metas", label: "Metas", icon: "🎯" },
@@ -24,7 +24,11 @@ const ITENS_AGENDA: Item[] = [
   { href: "/configuracoes?de=agenda", label: "Ajustes", icon: "⚙️", ativoEm: ["/configuracoes"] },
 ];
 
-function itemAtivo(item: Item, pathname: string): boolean {
+export function itensDaArea(pathname: string, de: string | null): NavItem[] {
+  return areaAtual(pathname, de) === "agenda" ? ITENS_AGENDA : ITENS_PLANO;
+}
+
+export function itemAtivo(item: NavItem, pathname: string): boolean {
   const base = item.href.split("?")[0];
   if (base === "/" || base === "/agenda") {
     if (pathname === base) return true;
@@ -34,14 +38,14 @@ function itemAtivo(item: Item, pathname: string): boolean {
   return (item.ativoEm ?? []).some((p) => pathname.startsWith(p));
 }
 
+/** Barra inferior (celular e tablet). No desktop quem navega é a SideNav. */
 export function BottomNav() {
   const pathname = usePathname();
-  const de = useSearchParams().get("de");
-  const itens = areaAtual(pathname, de) === "agenda" ? ITENS_AGENDA : ITENS_PLANO;
+  const itens = itensDaArea(pathname, useSearchParams().get("de"));
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/95"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <ul className="mx-auto flex max-w-md">

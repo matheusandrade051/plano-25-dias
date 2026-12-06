@@ -5,7 +5,7 @@ import { carregarColegas, carregarDemandas } from "@/lib/agenda/data";
 import { dataSP } from "@/lib/agenda/datas";
 import { situacaoPrazo } from "@/lib/agenda/prazos";
 import { STATUS_DEMANDA, STATUS_ICONES, STATUS_LABELS, type DemandaCompleta, type StatusDemanda } from "@/lib/agenda/types";
-import { Card, Label, Notice, PageHeader, btnPrimaryCls, btnSecondaryCls } from "@/components/ui";
+import { Card, Label, Notice, PageHeader, btnPrimaryCls, btnPrimarySmCls, btnSecondaryCls, btnSecondarySmCls } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { DemandaCard } from "@/components/agenda/DemandaCard";
 import { AbasLink, Vazio, selectCls } from "@/components/agenda/ui";
@@ -54,11 +54,28 @@ export default async function DemandasPage({ searchParams }: { searchParams: Pro
     });
   }
 
+  // Desktop: as três colunas do quadro lado a lado.
+  const colunas = STATUS_DEMANDA.map((s) => ({ status: s, itens: visiveis.filter((d) => d.status === s) }));
+  const reordenavel = !resp && !setor;
+
   return (
     <div className="space-y-4">
-      <PageHeader title="Demandas" subtitle="Demandas do CIC, responsáveis e andamento." />
+      <PageHeader
+        title="Demandas"
+        subtitle="Demandas do CIC, responsáveis e andamento."
+        actions={
+          <>
+            <Link href="/agenda/colegas" className={btnSecondarySmCls}>
+              👥 Colegas
+            </Link>
+            <Link href="/agenda/demandas/nova" className={btnPrimarySmCls}>
+              ＋ Nova demanda
+            </Link>
+          </>
+        }
+      />
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 lg:hidden">
         <Link href="/agenda/demandas/nova" className={btnPrimaryCls}>
           ＋ Nova demanda
         </Link>
@@ -74,6 +91,7 @@ export default async function DemandasPage({ searchParams }: { searchParams: Pro
         </Notice>
       )}
 
+      <div className="space-y-4 lg:grid lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:items-end lg:gap-4 lg:space-y-0">
       <AbasLink
         rotulo="Modo de exibição"
         abas={[
@@ -83,22 +101,24 @@ export default async function DemandasPage({ searchParams }: { searchParams: Pro
       />
 
       {vista === "quadro" && (
-        <AbasLink
-          rotulo="Colunas do quadro"
-          abas={STATUS_DEMANDA.map((s) => ({
-            href: montarHref(base, { aba: s }),
-            label: `${STATUS_ICONES[s]} ${STATUS_LABELS[s]}`,
-            ativa: s === aba,
-            contagem: contagem(s),
-          }))}
-        />
+        <div className="lg:hidden">
+          <AbasLink
+            rotulo="Colunas do quadro"
+            abas={STATUS_DEMANDA.map((s) => ({
+              href: montarHref(base, { aba: s }),
+              label: `${STATUS_ICONES[s]} ${STATUS_LABELS[s]}`,
+              ativa: s === aba,
+              contagem: contagem(s),
+            }))}
+          />
+        </div>
       )}
 
-      <Card>
-        <form method="get" action="/agenda" className="space-y-2">
+      <Card className="lg:p-3">
+        <form method="get" action="/agenda" className="space-y-2 lg:flex lg:items-end lg:gap-3 lg:space-y-0">
           <input type="hidden" name="aba" value={aba} />
           {vista === "lista" && <input type="hidden" name="vista" value="lista" />}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2 lg:flex-1 lg:gap-3">
             <div>
               <Label htmlFor="f-resp">Responsável</Label>
               <select id="f-resp" name="resp" defaultValue={resp ?? ""} className={selectCls}>
@@ -122,12 +142,38 @@ export default async function DemandasPage({ searchParams }: { searchParams: Pro
               </select>
             </div>
           </div>
-          <SubmitButton className={`${btnSecondaryCls} w-full`} pendingText="Filtrando...">
+          <SubmitButton className={`${btnSecondaryCls} w-full lg:w-auto`} pendingText="Filtrando...">
             Filtrar
           </SubmitButton>
         </form>
       </Card>
+      </div>
 
+      {vista === "quadro" && (
+        <div className="hidden gap-4 lg:grid lg:grid-cols-3" aria-label="Quadro de demandas">
+          {colunas.map((col) => (
+            <section key={col.status} className="flex min-h-[200px] flex-col rounded-2xl bg-slate-100/80 p-3 dark:bg-slate-900/50">
+              <h2 className="mb-3 flex items-center justify-between px-1 text-sm font-semibold">
+                <span>
+                  {STATUS_ICONES[col.status]} {STATUS_LABELS[col.status]}
+                </span>
+                <span className="rounded-full bg-slate-300/70 px-2 text-xs dark:bg-slate-700">{col.itens.length}</span>
+              </h2>
+              {col.itens.length === 0 ? (
+                <p className="rounded-xl border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">Nada aqui.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {col.itens.map((d, i) => (
+                    <DemandaCard key={d.id} demanda={d} colegas={colegas} hoje={hoje} podeReordenar={reordenavel} primeira={i === 0} ultima={i === col.itens.length - 1} />
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
+      )}
+
+      <div className={vista === "quadro" ? "lg:hidden" : undefined}>
       {lista.length === 0 ? (
         <Vazio icone="📋">
           {todas.length === 0 ? (
@@ -139,14 +185,15 @@ export default async function DemandasPage({ searchParams }: { searchParams: Pro
           )}
         </Vazio>
       ) : (
-        <ul className="space-y-3">
+        <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0 xl:grid-cols-3">
           {lista.map((d, i) => (
-            <DemandaCard key={d.id} demanda={d} colegas={colegas} hoje={hoje} podeReordenar={vista === "quadro" && !resp && !setor} primeira={i === 0} ultima={i === lista.length - 1} />
+            <DemandaCard key={d.id} demanda={d} colegas={colegas} hoje={hoje} podeReordenar={vista === "quadro" && reordenavel} primeira={i === 0} ultima={i === lista.length - 1} />
           ))}
         </ul>
       )}
+      </div>
 
-      {vista === "quadro" && lista.length > 0 && (
+      {vista === "quadro" && visiveis.length > 0 && (
         <p className="text-center text-xs text-slate-500 dark:text-slate-400">A ordem da coluna é a prioridade: a primeira é a mais prioritária.</p>
       )}
     </div>

@@ -65,7 +65,56 @@ export default async function RotinaPage({ searchParams }: { searchParams: Promi
         </details>
       )}
 
-      <nav aria-label="Dias da semana" className="grid grid-cols-7 gap-1">
+      {/* Desktop: a semana inteira em 7 colunas; clicar no dia abre a edição ao lado. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-6">
+      <section aria-label="Semana" className="hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:block dark:border-slate-800 dark:bg-slate-900">
+        <div className="grid grid-cols-7 gap-2">
+          {DIAS_CURTO.map((nome, i) => {
+            const ativo = i === dia;
+            const blocosDia = blocos.filter((b) => b.dia === i).sort((a, b) => hm(a.inicio) - hm(b.inicio));
+            return (
+              <div key={nome} className="min-w-0">
+                <Link
+                  href={`/agenda/rotina?dia=${i}`}
+                  aria-current={ativo ? "page" : undefined}
+                  className={`mb-2 flex min-h-10 items-center justify-center rounded-lg text-sm font-semibold transition ${
+                    ativo
+                      ? "bg-emerald-600 text-white"
+                      : i === hojeDia
+                        ? "border border-emerald-500 text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950"
+                        : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  {nome}
+                </Link>
+                <ul className="space-y-1.5">
+                  {blocosDia.length === 0 && <li className="py-2 text-center text-xs text-slate-400">—</li>}
+                  {blocosDia.map((b) => (
+                    <li key={b.id}>
+                      <Link
+                        href={`/agenda/rotina?dia=${i}`}
+                        title={`${b.titulo} (${b.inicio}–${b.fim})`}
+                        className={`block rounded-md border-l-4 bg-slate-50 px-2 py-1 text-xs hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 ${
+                          emConflito.has(b.id) ? "ring-1 ring-amber-500" : ""
+                        }`}
+                        style={{ borderLeftColor: CORES_ROTINA[b.categoria as CategoriaRotina] }}
+                      >
+                        <span className="block font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                          {b.inicio}–{b.fim}
+                        </span>
+                        <span className="block truncate">{b.titulo}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="space-y-4">
+      <nav aria-label="Dias da semana" className="grid grid-cols-7 gap-1 lg:hidden">
         {DIAS_CURTO.map((nome, i) => {
           const ativo = i === dia;
           return (
@@ -132,6 +181,9 @@ export default async function RotinaPage({ searchParams }: { searchParams: Promi
           </div>
         </details>
       )}
+
+      </div>
+      </div>
 
       {blocos.length === 0 && <Notice tone="info">Sua rotina está vazia. Monte os horários da semana acima (dá para marcar vários dias de uma vez).</Notice>}
     </div>
