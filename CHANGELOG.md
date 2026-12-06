@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Datas no formato AAAA-MM-DD.
 
+## [3.1.0] - 2026-12-06
+
+### Adicionado
+- **Agendamentos de saúde** (`/agendamentos`, abaixo de Treinos): listas estilo To Do de consultas e exames, com data digitada na linha ("Cardiologista 15/03"), situação (atrasado, hoje, esta semana, agendado, sem data), feito, destaque, observação, duplicar para o próximo ciclo e check-up sugerido. Migration `0011_saude_revisoes`.
+- **Aniversariantes** em Ajustes: lembrete 7 dias antes em Hoje e Demandas; em Finanças, "🎁 Presentes dos próximos 45 dias" põe o presente como despesa destacada na lista aberta (sem duplicar). Migration `0012_aniversarios`.
+
 ## [3.0.0] - 2026-12-06
 
 ### Alterado

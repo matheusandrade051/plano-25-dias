@@ -1,6 +1,7 @@
 // Leitura dos dados da área Agenda (uso em Server Components). Todas as consultas passam pela RLS
 // e filtram também por user_id; em caso de erro lançam mensagem genérica (sem vazar detalhe do banco).
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Aniversario } from "./aniversarios";
 import type { ItemFin, ListaFin } from "./fin-listas";
 import { hhmm } from "./rotina";
 import type {
@@ -199,5 +200,20 @@ export async function carregarMetas(supabase: SupabaseClient, userId: string): P
     prazo: (m.prazo as string | null) ?? null,
     concluida: Boolean(m.concluida),
     subs: subs.get(String(m.id)) ?? [],
+  }));
+}
+
+/** Aniversariantes cadastrados em Ajustes. */
+export async function carregarAniversarios(supabase: SupabaseClient, userId: string): Promise<Aniversario[]> {
+  const { data, error } = await supabase.from("ag_aniversarios").select("id, nome, dia, mes, ano, presente, obs").eq("user_id", userId).order("mes").order("dia");
+  if (error) throw new Error("Não foi possível carregar os aniversariantes.");
+  return (data ?? []).map((l) => ({
+    id: String(l.id),
+    nome: String(l.nome),
+    dia: Number(l.dia),
+    mes: Number(l.mes),
+    ano: l.ano === null ? null : Number(l.ano),
+    presente: l.presente === null ? null : Number(l.presente),
+    obs: (l.obs as string | null) ?? null,
   }));
 }

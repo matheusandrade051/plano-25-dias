@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
-import { carregarListasFin } from "@/lib/agenda/data";
+import { carregarAniversarios, carregarListasFin } from "@/lib/agenda/data";
+import { todayISO } from "@/lib/dates";
+import { PresentesFin } from "@/components/agenda/PresentesFin";
 import { ListaTodo, PainelListas } from "@/components/agenda/FinListas";
 
 export default async function FinancasPage({ searchParams }: { searchParams: Promise<{ lista?: string }> }) {
   const { lista: escolhida } = await searchParams;
   const { supabase, user } = await getSession();
-  const listas = await carregarListasFin(supabase, user.id);
+  const [listas, aniversarios] = await Promise.all([carregarListasFin(supabase, user.id), carregarAniversarios(supabase, user.id).catch(() => [])]);
 
   // Desktop: abre a escolhida ou a primeira. Celular: sem ?lista mostra só o painel de listas.
   const atual = listas.find((l) => l.id === escolhida) ?? null;
@@ -27,6 +29,7 @@ export default async function FinancasPage({ searchParams }: { searchParams: Pro
             </Link>
           )}
           {/* key: ao trocar de lista, zera o estado da tela anterior. */}
+          <PresentesFin aniversarios={aniversarios} lista={exibida} hoje={todayISO()} />
           <ListaTodo key={exibida.id} lista={exibida} />
         </div>
       ) : (

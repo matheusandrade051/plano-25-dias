@@ -50,11 +50,13 @@ No **SQL Editor → New query**, cole o conteúdo de cada arquivo de `supabase/m
 8. `0008_fin_listas.sql` — finanças estilo To Do (listas e despesas).
 9. `0009_remove_fin_antigo.sql` — apaga as finanças antigas (visão mensal) e os dados delas.
 10. `0010_saude_treinos.sql` — Minha Saúde: treinos, exercícios dos treinos e registro de cargas.
+11. `0011_saude_revisoes.sql` — agendamentos de saúde (listas e itens).
+12. `0012_aniversarios.sql` — aniversariantes.
 
-Os arquivos 0002 a 0010 são idempotentes (rodar de novo não dá erro nem apaga dados).
+Os arquivos 0002 a 0012 são idempotentes (rodar de novo não dá erro nem apaga dados).
 
 Conferência: **Table Editor** deve listar `ag_colegas`, `ag_setores`, `ag_demandas`, `ag_subdemandas`, `ag_demanda_responsaveis`,
-`ag_rotina_blocos`, `ag_metas`, `ag_submetas`, `ag_favoritos`, `ag_fin_listas`, `ag_fin_itens`, `sd_treinos`, `sd_treino_itens` e `sd_cargas`, todas com o selo **RLS enabled**.
+`ag_rotina_blocos`, `ag_metas`, `ag_submetas`, `ag_favoritos`, `ag_fin_listas`, `ag_fin_itens`, `sd_treinos`, `sd_treino_itens`, `sd_cargas`, `sd_rev_listas`, `sd_rev_itens` e `ag_aniversarios`, todas com o selo **RLS enabled**.
 
 <details>
 <summary>Alternativa pela linha de comando (supabase CLI)</summary>

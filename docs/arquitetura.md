@@ -33,6 +33,7 @@ Fluxo de uma gravação: formulário → Server Action → `requireUser()` → v
 | `/treinos/catalogo` | Catálogo (`?grupo=`, `?q=`) com animação, dicas, vídeos e “Adicionar ao treino” |
 | `/treinos/exercicio/[slug]` | Execução (animação grande, passo a passo, vídeos), gráfico de evolução e histórico de cargas |
 | `/treinos/evolucao` | Resumo de evolução por exercício |
+| `/agendamentos` | Agendamentos de saúde estilo To Do (`?lista=id`) |
 | `/configuracoes` | Ajustes compartilhados (metas do plano, senha, sair). `?de=agenda` mantém a barra da Agenda |
 | `/agenda` | Demandas (quadro/lista); `?aba=`, `?vista=lista`, `?resp=`, `?setor=` |
 | `/agenda/demandas/nova`, `/agenda/demandas/[id]` | Criar e editar demanda, subdemandas |
@@ -45,7 +46,7 @@ Fluxo de uma gravação: formulário → Server Action → `requireUser()` → v
 
 O estado de filtros/abas fica na URL (links), então cada tela é leve e funciona como Server Component.
 
-## Banco (migrations 0004 a 0010)
+## Banco (migrations 0004 a 0012)
 
 ```
 ag_colegas ──┐
@@ -60,6 +61,9 @@ ag_fin_listas ──< ag_fin_itens  (estilo To Do: receita da lista, despesas co
 
 sd_treinos ──< sd_treino_itens  (exercicio = slug do catálogo em src/lib/saude/exercicios.ts)
 sd_cargas  (exercicio, data, carga_kg, reps, series: histórico para a evolução de carga)
+
+sd_rev_listas ──< sd_rev_itens  (consulta/exame: data, obs, feito, importante)
+ag_aniversarios  (dia, mes, ano?, presente?; presente vira item em ag_fin_itens com nome "🎁 Presente Nome (dd/mm)")
 ```
 
 Convenções: `user_id uuid default auth.uid()` + RLS owner-only (select/insert/update/delete); `origem_id` (id no app antigo) com

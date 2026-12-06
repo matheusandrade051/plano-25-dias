@@ -12,6 +12,8 @@ export type NavItem = {
   ativoEm?: string[];
   /** Só no menu lateral do desktop (no celular a troca é pelo alternador do topo). */
   soDesktop?: boolean;
+  /** Rótulo curto para a barra inferior do celular. */
+  curto?: string;
 };
 
 // Área "Minha Saúde".
@@ -20,6 +22,7 @@ const ITENS_SAUDE: NavItem[] = [
   { href: "/peso", label: "Peso", icon: "⚖️" },
   { href: "/alimentacao", label: "Comida", icon: "🍽️" },
   { href: "/treinos", label: "Treinos", icon: "🏋️" },
+  { href: "/agendamentos", label: "Agendamentos", icon: "🩺", curto: "Consultas" },
   { href: "/historico", label: "Histórico", icon: "📅" },
   { href: "/configuracoes", label: "Ajustes", icon: "⚙️" },
 ];
@@ -67,14 +70,14 @@ export function BottomNav() {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium sm:text-xs ${
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[10px] font-medium leading-tight min-[400px]:text-[11px] sm:text-xs ${
                   active ? "text-emerald-600 dark:text-emerald-400" : "text-slate-500 dark:text-slate-400"
                 }`}
               >
                 <span className="text-xl leading-none" aria-hidden>
                   {item.icon}
                 </span>
-                {item.label}
+                {item.curto ?? item.label}
               </Link>
             </li>
           );

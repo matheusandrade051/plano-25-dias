@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { todayISO } from "@/lib/dates";
-import { carregarColegas, carregarDemandas } from "@/lib/agenda/data";
+import { carregarAniversarios, carregarColegas, carregarDemandas } from "@/lib/agenda/data";
+import { AniversariosAviso } from "@/components/agenda/AniversariosAviso";
 import { dataSP } from "@/lib/agenda/datas";
 import { situacaoPrazo } from "@/lib/agenda/prazos";
 import { STATUS_DEMANDA, STATUS_ICONES, STATUS_LABELS, type DemandaCompleta, type StatusDemanda } from "@/lib/agenda/types";
@@ -49,7 +50,11 @@ export default async function DemandasPage({ searchParams }: { searchParams: Pro
   const { supabase, user } = await getSession();
   const hoje = todayISO();
 
-  const [colegas, todas] = await Promise.all([carregarColegas(supabase, user.id), carregarDemandas(supabase, user.id)]);
+  const [colegas, todas, aniversarios] = await Promise.all([
+    carregarColegas(supabase, user.id),
+    carregarDemandas(supabase, user.id),
+    carregarAniversarios(supabase, user.id).catch(() => []),
+  ]);
 
   const vista = busca.vista === "lista" ? "lista" : "quadro";
   const aba: StatusDemanda = STATUS_DEMANDA.includes(busca.aba as StatusDemanda) ? (busca.aba as StatusDemanda) : "em_andamento";
@@ -84,6 +89,7 @@ export default async function DemandasPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-3">
+      <AniversariosAviso lista={aniversarios} hoje={hoje} />
       <PageHeader
         title="Demandas"
         subtitle="Demandas do CIC, responsáveis e andamento."

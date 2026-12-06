@@ -9,16 +9,19 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { WeightForm } from "@/components/WeightForm";
 import { DailyForm } from "@/components/DailyForm";
 import { addWater, setWorkout } from "./actions";
+import { carregarAniversarios } from "@/lib/agenda/data";
+import { AniversariosAviso } from "@/components/agenda/AniversariosAviso";
 
 export default async function HojePage() {
   const { supabase, user } = await getSession();
   const settings = await getSettings();
   const today = todayISO();
 
-  const [weightRes, mealsRes, checkRes] = await Promise.all([
+  const [weightRes, mealsRes, checkRes, aniversarios] = await Promise.all([
     supabase.from("weight_logs").select("weight_kg").eq("user_id", user.id).eq("log_date", today).maybeSingle(),
     supabase.from("meals").select("kcal, protein_g").eq("user_id", user.id).eq("log_date", today),
     supabase.from("daily_checklist").select("*").eq("user_id", user.id).eq("log_date", today).maybeSingle(),
+    carregarAniversarios(supabase, user.id).catch(() => []),
   ]);
   if (weightRes.error || mealsRes.error || checkRes.error) {
     throw new Error("Não foi possível carregar os dados de hoje. Tente de novo.");
@@ -53,6 +56,7 @@ export default async function HojePage() {
   return (
     <div className="space-y-3">
       <PageHeader title={dayLabel} subtitle={`Hoje é ${weekdayName(today)}, ${fullDateBR(today)}`} />
+      <AniversariosAviso lista={aniversarios} hoje={today} />
 
       <Card title="Peso de hoje">
         {todayWeight !== null ? (

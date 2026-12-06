@@ -1,6 +1,7 @@
 // Leitura dos treinos (Server Components). Consultas passam pela RLS e filtram por user_id;
 // erros viram mensagem genérica (sem vazar detalhe do banco).
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { ItemRev, ListaRev } from "./revisoes";
 import type { RegistroCarga, Treino, TreinoItem } from "./treinos";
 
 type Linha = Record<string, unknown>;
@@ -67,4 +68,24 @@ export function ultimosPorExercicio(registros: RegistroCarga[]): Map<string, Reg
 export async function pesoAtual(supabase: SupabaseClient, userId: string): Promise<number | null> {
   const { data } = await supabase.from("weight_logs").select("weight_kg").eq("user_id", userId).order("log_date", { ascending: false }).limit(1).maybeSingle();
   return data ? Number(data.weight_kg) : null;
+}
+
+/** Listas de agendamentos de saúde (revisões) com seus itens. */
+export async function carregarRevisoes(supabase: SupabaseClient, userId: string): Promise<ListaRev[]> {
+  const [l, it] = await Promise.all([
+    supabase.from("sd_rev_listas").select("id, nome, posicao").eq("user_id", userId).order("posicao").order("created_at"),
+    supabase.from("sd_rev_itens").select("id, lista_id, nome, data, obs, feito, importante, posicao").eq("user_id", userId).order("posicao").order("created_at"),
+  ]);
+  if (l.error || it.error) throw new Error("Não foi possível carregar seus agendamentos.");
+  const itens: ItemRev[] = (it.data ?? []).map((x) => ({
+    id: String(x.id),
+    lista_id: String(x.lista_id),
+    nome: String(x.nome),
+    data: (x.data as string | null) ?? null,
+    obs: (x.obs as string | null) ?? null,
+    feito: Boolean(x.feito),
+    importante: Boolean(x.importante),
+    posicao: Number(x.posicao),
+  }));
+  return (l.data ?? []).map((x) => ({ id: String(x.id), nome: String(x.nome), posicao: Number(x.posicao), itens: itens.filter((i) => i.lista_id === x.id) }));
 }
