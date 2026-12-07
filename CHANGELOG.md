@@ -2,6 +2,11 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Datas no formato AAAA-MM-DD.
 
+## [3.3.0] - 2026-12-07
+
+### Adicionado
+- **Agendar no Teams** (`/agenda/demandas/[id]/reuniao`, botão na demanda): define assunto, data, horário e participantes (colegas com e-mail; responsáveis já vêm marcados) e abre o agendador do Teams preenchido. A descrição do convite traz a **pauta com a demanda (status, prazo, responsáveis, progresso) e as subdemandas numeradas**; dá para omitir a descrição, listar só as pendentes e copiar a pauta. Não envia nada sozinho: o envio é feito no Teams. Lógica em `src/lib/agenda/teams.ts`.
+
 ## [3.2.0] - 2026-12-06
 
 ### Adicionado

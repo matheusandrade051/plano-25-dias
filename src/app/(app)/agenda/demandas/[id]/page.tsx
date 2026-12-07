@@ -74,9 +74,14 @@ export default async function DemandaPage({ params }: { params: Promise<{ id: st
       <VoltarLink href="/agenda">Demandas</VoltarLink>
       <div className="flex items-start justify-between gap-3">
         <PageHeader title={demanda.titulo} />
-        <Link href={`/agenda/demandas/exportar?ids=${demanda.id}`} className={`${btnSecondarySmCls} shrink-0`} title="Gerar Markdown desta demanda para mandar ao Claude">
-          📝 Gerar MD
-        </Link>
+        <div className="flex shrink-0 gap-2">
+          <Link href={`/agenda/demandas/${demanda.id}/reuniao`} className={btnSecondarySmCls} title="Agendar uma reunião no Teams com a pauta desta demanda e das subdemandas">
+            📅 Agendar no Teams
+          </Link>
+          <Link href={`/agenda/demandas/exportar?ids=${demanda.id}`} className={btnSecondarySmCls} title="Gerar Markdown desta demanda para mandar ao Claude">
+            📝 Gerar MD
+          </Link>
+        </div>
       </div>
       <div className="-mt-2 flex flex-wrap items-center gap-1">
         <Badge>
